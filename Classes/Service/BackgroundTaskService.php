@@ -40,6 +40,7 @@ class BackgroundTaskService implements SingletonInterface
         protected readonly ProvenanceCaptureService $provenanceCapture,
         protected readonly WorkflowSelectionGuard $workflowSelectionGuard,
         protected readonly Context $context,
+        protected readonly ByomModelService $byomModelService,
     ) {}
 
     /**
@@ -698,6 +699,7 @@ class BackgroundTaskService implements SingletonInterface
                     '',
                     '',
                     $models,
+                    pageId: $this->byomModelService->scopePageOf((string) ($task['table_name'] ?? ''), (int) ($task['table_uid'] ?? 0)),
                 );
 
                 if ('Error' === $answer->getType()) {

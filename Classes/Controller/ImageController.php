@@ -75,7 +75,8 @@ class ImageController extends AbstractBackendController
 
     public function getImageWizardSlideOneAction(ServerRequestInterface $request): ResponseInterface
     {
-        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::IMAGE, 'createImage', ['image']);
+        $pageId = (int) ($request->getQueryParams()['pageId'] ?? 0);
+        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::IMAGE, 'createImage', ['image'], $pageId);
         if ('Error' === $librariesAnswer->getType()) {
             $this->logger->error($this->aiSuiteContext->localizationService->translate('module:aiSuite.module.errorFetchingLibraries.title'), [
                 'errorType' => $librariesAnswer->getErrorType(),
@@ -123,7 +124,8 @@ class ImageController extends AbstractBackendController
                 $langIsoCode,
                 [
                     'image' => $parsedBody['imageAiModel'],
-                ]
+                ],
+                pageId: (int) ($parsedBody['pageId'] ?? 0),
             );
             if ('Error' === $answer->getType()) {
                 $this->logError($answer->getResponseData()['message'], $response, 503);
@@ -178,7 +180,8 @@ class ImageController extends AbstractBackendController
             $langIsoCode,
             [
                 'image' => $parsedBody['imageAiModel'],
-            ]
+            ],
+            pageId: (int) ($parsedBody['pageId'] ?? 0),
         );
         if ('Error' === $answer->getType()) {
             $this->logError($answer->getResponseData()['message'], $response, 503);
@@ -228,7 +231,8 @@ class ImageController extends AbstractBackendController
             $langIsoCode,
             [
                 'image' => $parsedBody['imageAiModel'],
-            ]
+            ],
+            pageId: (int) ($parsedBody['pageId'] ?? 0),
         );
         if ('Error' === $answer->getType()) {
             $this->logError($answer->getResponseData()['message'], $response, 500);

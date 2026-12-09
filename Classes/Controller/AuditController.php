@@ -36,13 +36,16 @@ use AutoDudes\AiSuite\Utility\AuditScoreUtility;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use TYPO3\CMS\Backend\Attribute\AsController;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
+use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\EventDispatcher\EventDispatcher;
+use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Core\Http\Response;
 use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Localization\Locale;
@@ -68,6 +71,8 @@ class AuditController extends AbstractBackendController
     private const PAGE_BROWSER_FIELD_REFERENCE = 'aiSuiteAuditPageSelection';
 
     private const RESULT_MAX_AGE_SECONDS = 14 * 86400;
+    private const EXTERNAL_RESULT_CACHE_PREFIX = 'aisuite_audit_result_';
+    private const EXTERNAL_RESULT_LIFETIME_SECONDS = 86400;
     private const FIXABILITY_ORDER = ['one-click', 'ai-assist', 'dev-handoff', 'manual'];
     private const SEVERITIES = ['error', 'warning', 'notice'];
     private const SCORED_AUDIT_TYPES = ['seo', 'a11y'];
@@ -109,6 +114,8 @@ class AuditController extends AbstractBackendController
         protected readonly CsvExportService $csvExportService,
         protected readonly WorkspaceContextService $workspaceContextService,
         protected readonly WorkflowViewService $workflowViewService,
+        #[Autowire(service: 'cache.hash')]
+        protected readonly FrontendInterface $resultCache,
     ) {
         parent::__construct(
             $moduleTemplateFactory,
@@ -134,7 +141,7 @@ class AuditController extends AbstractBackendController
             'ai_suite_audit_cached' => $this->cachedAction(),
             'ai_suite_audit_save_keyword' => $this->saveKeywordAction(),
             'ai_suite_audit_export' => $this->exportAction(),
-            default => $this->overviewAction(),
+            default => $this->overviewAction($this->prefillFromQuery()),
         };
     }
 
@@ -175,8 +182,7 @@ class AuditController extends AbstractBackendController
                 $this->view->assign('auditTextLibraries', $this->aiSuiteContext->libraryService->prepareLibraries(
                     array_values(array_filter(
                         $librariesAnswer->getResponseData()['textGenerationLibraries'] ?? [],
-                        static fn (array $library): bool => !empty($library['model_identifier'])
-                            && !LibraryService::isVisionLibrary($library)
+                        static fn (array $library): bool => LibraryService::isAuditLibrary($library)
                     ))
                 ));
             }
@@ -901,7 +907,7 @@ class AuditController extends AbstractBackendController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->overviewAction();
+            return $this->redirectToOverview();
         }
         $externalUrl = trim((string) ($parsedBody['externalUrl'] ?? ''));
         $keyword = \in_array($auditType, ['seo', 'questions', 'cluster'], true) ? trim((string) ($parsedBody['keyword'] ?? '')) : '';
@@ -931,7 +937,7 @@ class AuditController extends AbstractBackendController
                     ContextualFeedbackSeverity::WARNING
                 );
 
-                return $this->overviewAction($prefill);
+                return $this->redirectToOverview($prefill);
             }
 
             if ('questions' === $auditType) {
@@ -951,7 +957,7 @@ class AuditController extends AbstractBackendController
                         ContextualFeedbackSeverity::WARNING
                     );
 
-                    return $this->overviewAction($prefill);
+                    return $this->redirectToOverview($prefill);
                 }
 
                 return $this->runClusterAudit($url, $keyword, $prefill, $sourcePageId, $market, $model, $languageUid);
@@ -979,7 +985,7 @@ class AuditController extends AbstractBackendController
                     ContextualFeedbackSeverity::ERROR
                 );
 
-                return $this->overviewAction($prefill);
+                return $this->redirectToOverview($prefill);
             }
 
             $body = $answer->getResponseData();
@@ -994,7 +1000,7 @@ class AuditController extends AbstractBackendController
                 $this->auditResults->store($sourcePageId, $auditType, $keyword, ['url' => $url] + $body, null, $languageUid);
             }
 
-            return $this->renderResult($auditType, $url, $keyword, $body, $sourcePageId, null, $languageUid);
+            return $this->redirectToResult($auditType, $url, $keyword, $body, $sourcePageId, $languageUid);
         } catch (\Throwable $e) {
             $this->logger->error($e->getMessage());
             $this->view->addFlashMessage(
@@ -1003,13 +1009,17 @@ class AuditController extends AbstractBackendController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->overviewAction($prefill);
+            return $this->redirectToOverview($prefill);
         }
     }
 
     public function cachedAction(): ResponseInterface
     {
         $queryParams = $this->request->getQueryParams();
+        $resultToken = (string) ($queryParams['resultToken'] ?? '');
+        if ('' !== $resultToken) {
+            return $this->renderExternalResult($resultToken);
+        }
         $pageId = (int) ($queryParams['pageId'] ?? 0);
         if (!$this->mayReadPage($pageId)) {
             $this->view->addFlashMessage(
@@ -1036,7 +1046,9 @@ class AuditController extends AbstractBackendController
 
         $body = $cached['result'];
 
-        return $this->renderResult($auditType, (string) ($body['url'] ?? ''), $cached['keyword'], $body, $pageId, $cached['runTs'], $languageUid);
+        $fresh = '1' === (string) ($queryParams['fresh'] ?? '');
+
+        return $this->renderResult($auditType, (string) ($body['url'] ?? ''), $cached['keyword'], $body, $pageId, $fresh ? null : $cached['runTs'], $languageUid);
     }
 
     public function saveKeywordAction(): ResponseInterface
@@ -1050,13 +1062,13 @@ class AuditController extends AbstractBackendController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->overviewAction();
+            return $this->redirectToOverview();
         }
         $keyword = trim((string) ($parsedBody['keyword'] ?? ''));
 
         try {
             if ($pageId <= 0 || '' === $keyword || mb_strlen($keyword) > 255) {
-                return $this->overviewAction();
+                return $this->redirectToOverview();
             }
 
             $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
@@ -1082,10 +1094,101 @@ class AuditController extends AbstractBackendController
 
         $cached = $this->auditResults->findLatest($pageId, 'seo');
         if (null !== $cached) {
-            return $this->renderResult('seo', (string) ($cached['result']['url'] ?? ''), $cached['keyword'], $cached['result'], $pageId, $cached['runTs']);
+            return $this->redirectToRoute('ai_suite_audit_cached', ['pageId' => $pageId, 'auditType' => 'seo']);
         }
 
-        return $this->overviewAction(['pageId' => $pageId]);
+        return $this->redirectToOverview(['pageId' => $pageId]);
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     */
+    private function redirectToResult(string $auditType, string $url, string $keyword, array $body, int $sourcePageId, int $languageUid): ResponseInterface
+    {
+        if ($sourcePageId > 0) {
+            return $this->redirectToRoute('ai_suite_audit_cached', ['pageId' => $sourcePageId, 'auditType' => $auditType, 'languageUid' => $languageUid, 'fresh' => 1]);
+        }
+        $token = bin2hex(random_bytes(16));
+        $this->resultCache->set(
+            $this->externalResultCacheKey($token),
+            ['auditType' => $auditType, 'url' => $url, 'keyword' => $keyword, 'body' => $body, 'languageUid' => $languageUid],
+            [],
+            self::EXTERNAL_RESULT_LIFETIME_SECONDS,
+        );
+
+        return $this->redirectToRoute('ai_suite_audit_cached', ['resultToken' => $token]);
+    }
+
+    private function renderExternalResult(string $resultToken): ResponseInterface
+    {
+        $entry = 1 === preg_match('/^[0-9a-f]{32}$/', $resultToken) ? $this->resultCache->get($this->externalResultCacheKey($resultToken)) : null;
+        if (!\is_array($entry) || !\in_array($entry['auditType'] ?? '', self::AUDIT_TYPES, true)) {
+            $this->view->addFlashMessage(
+                $this->aiSuiteContext->localizationService->translate('module:aiSuite.module.audit.noCachedResult.message'),
+                $this->aiSuiteContext->localizationService->translate('module:aiSuite.module.audit.noCachedResult.title'),
+                ContextualFeedbackSeverity::INFO
+            );
+
+            return $this->overviewAction();
+        }
+
+        return $this->renderResult(
+            (string) $entry['auditType'],
+            (string) ($entry['url'] ?? ''),
+            (string) ($entry['keyword'] ?? ''),
+            \is_array($entry['body'] ?? null) ? $entry['body'] : [],
+            0,
+            null,
+            (int) ($entry['languageUid'] ?? 0),
+        );
+    }
+
+    private function externalResultCacheKey(string $token): string
+    {
+        $userUid = (int) ($this->aiSuiteContext->backendUserService->getBackendUser()?->getUserId() ?? 0);
+
+        return self::EXTERNAL_RESULT_CACHE_PREFIX.hash('sha256', $token.'|'.$userUid);
+    }
+
+    /**
+     * @param array<string, int|string> $prefill
+     */
+    private function redirectToOverview(array $prefill = []): ResponseInterface
+    {
+        return $this->redirectToRoute('ai_suite_audit', array_filter($prefill, static fn (int|string $value): bool => '' !== $value && 0 !== $value));
+    }
+
+    /**
+     * @param array<string, int|string> $parameters
+     */
+    private function redirectToRoute(string $route, array $parameters): ResponseInterface
+    {
+        return new RedirectResponse((string) $this->uriBuilder->buildUriFromRoute($route, $parameters), 303);
+    }
+
+    /**
+     * @return array<string, int|string>
+     */
+    private function prefillFromQuery(): array
+    {
+        $query = $this->request->getQueryParams();
+        $prefill = [];
+        if (\in_array($query['auditType'] ?? '', self::AUDIT_TYPES, true)) {
+            $prefill['auditType'] = (string) $query['auditType'];
+        }
+        foreach (['pageId', 'languageUid'] as $key) {
+            if ((int) ($query[$key] ?? 0) > 0) {
+                $prefill[$key] = (int) $query[$key];
+            }
+        }
+        foreach (['externalUrl', 'keyword', 'market'] as $key) {
+            $value = trim((string) ($query[$key] ?? ''));
+            if ('' !== $value && mb_strlen($value) <= 2048) {
+                $prefill[$key] = $value;
+            }
+        }
+
+        return $prefill;
     }
 
     /**
@@ -1189,7 +1292,7 @@ class AuditController extends AbstractBackendController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->overviewAction($prefill);
+            return $this->redirectToOverview($prefill);
         }
 
         $langIsoCode = $this->backendUserLanguage();
@@ -1221,7 +1324,7 @@ class AuditController extends AbstractBackendController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->overviewAction($prefill);
+            return $this->redirectToOverview($prefill);
         }
 
         $body = $answer->getResponseData();
@@ -1229,7 +1332,7 @@ class AuditController extends AbstractBackendController
             $this->auditResults->store($sourcePageId, 'questions', $keyword, ['url' => $url] + $body, null, $languageUid);
         }
 
-        return $this->renderQuestionsResult($url, $keyword, $body, $sourcePageId, null, $languageUid);
+        return $this->redirectToResult('questions', $url, $keyword, $body, $sourcePageId, $languageUid);
     }
 
     /**
@@ -1295,7 +1398,7 @@ class AuditController extends AbstractBackendController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->overviewAction($prefill);
+            return $this->redirectToOverview($prefill);
         }
 
         $answer = $this->requestService->sendDataRequest(
@@ -1317,7 +1420,7 @@ class AuditController extends AbstractBackendController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->overviewAction($prefill);
+            return $this->redirectToOverview($prefill);
         }
 
         $body = $answer->getResponseData();
@@ -1325,7 +1428,7 @@ class AuditController extends AbstractBackendController
             $this->auditResults->store($sourcePageId, 'gap', '', ['url' => $url] + $body, null, $languageUid);
         }
 
-        return $this->renderGapResult($url, $body, $sourcePageId, null, $languageUid);
+        return $this->redirectToResult('gap', $url, '', $body, $sourcePageId, $languageUid);
     }
 
     /**
@@ -1379,7 +1482,7 @@ class AuditController extends AbstractBackendController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->overviewAction($prefill);
+            return $this->redirectToOverview($prefill);
         }
 
         $answer = $this->requestService->sendDataRequest(
@@ -1401,7 +1504,7 @@ class AuditController extends AbstractBackendController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->overviewAction($prefill);
+            return $this->redirectToOverview($prefill);
         }
 
         $body = $answer->getResponseData();
@@ -1409,7 +1512,7 @@ class AuditController extends AbstractBackendController
             $this->auditResults->store($sourcePageId, 'competitors', '', ['url' => $url] + $body, null, $languageUid);
         }
 
-        return $this->renderCompetitorResult($url, $body, $sourcePageId, null, $languageUid);
+        return $this->redirectToResult('competitors', $url, '', $body, $sourcePageId, $languageUid);
     }
 
     /**
@@ -1478,7 +1581,7 @@ class AuditController extends AbstractBackendController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->overviewAction($prefill);
+            return $this->redirectToOverview($prefill);
         }
 
         $answer = $this->requestService->sendDataRequest(
@@ -1500,7 +1603,7 @@ class AuditController extends AbstractBackendController
                 ContextualFeedbackSeverity::ERROR
             );
 
-            return $this->overviewAction($prefill);
+            return $this->redirectToOverview($prefill);
         }
 
         $body = $answer->getResponseData();
@@ -1508,7 +1611,7 @@ class AuditController extends AbstractBackendController
             $this->auditResults->store($sourcePageId, 'cluster', $keyword, ['url' => $url] + $body, null, $languageUid);
         }
 
-        return $this->renderClusterResult($url, $keyword, $body, $sourcePageId, null, $languageUid);
+        return $this->redirectToResult('cluster', $url, $keyword, $body, $sourcePageId, $languageUid);
     }
 
     /**

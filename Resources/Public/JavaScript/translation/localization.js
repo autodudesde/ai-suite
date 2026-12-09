@@ -40,7 +40,7 @@ class AiSuiteLocalization {
             e.preventDefault();
             const $triggerButton = $(e.currentTarget);
             const permissions = await this.checkLocalizationPermissions();
-            const actions = await Translation.addAvailableLibraries(permissions, $triggerButton.data('allowTranslate'), $triggerButton.data('allowCopy'));
+            const actions = await Translation.addAvailableLibraries(permissions, $triggerButton.data('allowTranslate'), $triggerButton.data('allowCopy'), $triggerButton.data('pageId'));
             const availableLocalizationModes = [];
             if ($triggerButton.data('allowTranslate')) {
                 availableLocalizationModes.push('localize');

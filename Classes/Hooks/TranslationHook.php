@@ -187,7 +187,8 @@ class TranslationHook
             strtoupper($destLangIsoCode),
             [
                 'translate' => $translateAi,
-            ]
+            ],
+            pageId: $pageId,
         );
         if ('Error' === $answer->getType()) {
             $flashMessage = GeneralUtility::makeInstance(
@@ -288,7 +289,8 @@ class TranslationHook
             strtoupper($destLangIsoCode),
             [
                 'translate' => $translateAi,
-            ]
+            ],
+            pageId: $pageId,
         );
 
         if ('Error' === $answer->getType()) {

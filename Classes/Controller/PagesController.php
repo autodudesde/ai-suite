@@ -94,7 +94,9 @@ class PagesController extends AbstractBackendController
     {
         try {
             $this->pageRenderer->loadJavaScriptModule('@autodudes/ai-suite/pages/creation.js');
-            $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::PAGETREE, 'pageTree', ['text']);
+            $handoverBody = (array) $this->request->getParsedBody();
+            $selectedPid = max(0, (int) ($handoverBody['startPid'] ?? 0));
+            $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::PAGETREE, 'pageTree', ['text'], $selectedPid);
             if ('Error' === $librariesAnswer->getType()) {
                 $this->view->assign('error', true);
                 $this->view->addFlashMessage(
@@ -105,8 +107,6 @@ class PagesController extends AbstractBackendController
 
                 return $this->view->renderResponse('Pages/PageStructure');
             }
-            $handoverBody = (array) $this->request->getParsedBody();
-            $selectedPid = max(0, (int) ($handoverBody['startPid'] ?? 0));
             $this->view->assignMultiple([
                 'textGenerationLibraries' => $this->aiSuiteContext->libraryService->prepareLibraries($librariesAnswer->getResponseData()['textGenerationLibraries']),
                 'paidRequestsAvailable' => $librariesAnswer->getResponseData()['paidRequestsAvailable'],
@@ -152,6 +152,7 @@ class PagesController extends AbstractBackendController
                 [
                     'text' => $textAi,
                 ],
+                pageId: max(0, (int) $parsedBody['startStructureFromPid']),
             );
             if ('Error' === $answer->getType()) {
                 $this->view->addFlashMessage(

@@ -19,7 +19,7 @@ class AiSuiteRecordLocalization {
                 let href = event.target.dataset.href;
                 let uuid = event.target.dataset.uuid;
                 let pageId = event.target.dataset.pageId;
-                const actions = await Translation.addAvailableLibraries(true);
+                const actions = await Translation.addAvailableLibraries(true, false, false, pageId);
                 let slideContent = '<div data-bs-toggle="buttons">' + actions.join('') + '</div>';
                 MultiStepWizard.addSlide('ai-suite-record-localization', TYPO3.lang['aiSuite.module.modal.modelSelection'], '', Severity.notice, TYPO3.lang['aiSuite.module.modal.recordLocalization'], async function (slide) {
                     MultiStepWizard.blurCancelStep();

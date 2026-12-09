@@ -420,6 +420,63 @@
             <trans-unit id="aiSuite.permissions.enableProvenanceOverviewDescription" resname="aiSuite.permissions.enableProvenanceOverviewDescription">
                 <source>Access to the list of records written by an AI feature, including the option to mark a text as editorially reviewed.</source>
             </trans-unit>
+            <trans-unit id="aiSuite.byom.title">
+                <source>Own AI model (Bring your own model)</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.title">
+                <source>Name in the model selection</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.title.description">
+                <source>Shown to editors wherever they pick a model, e.g. "Azure GPT-4o".</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.booking">
+                <source>Booked endpoint</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.booking.description">
+                <source>The endpoints AutoDudes has set up for your AI Suite API key. The list comes from the AI Suite Server.</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.purpose">
+                <source>Used for</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.purpose.text">
+                <source>Text, translation, image metadata and chat</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.purpose.image">
+                <source>Image generation</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.apiModel">
+                <source>Model name or deployment</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.apiModel.description">
+                <source>Exactly as your provider names it, e.g. "openai/gpt-4o" at OpenRouter or the deployment name at Azure.</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.apiKey">
+                <source>API key of your provider</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.apiVersion">
+                <source>Azure api-version</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.apiVersion.description">
+                <source>Only for Azure OpenAI with deployment URLs. Leave empty for every other provider.</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.iconFile">
+                <source>Own icon</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.iconFile.description">
+                <source>Optional. SVG, PNG or WebP, shown wherever the model can be chosen. Without one the model shows the plug icon.</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.booking.ended">
+                <source>#%s (no longer booked)</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.apiKey.notStored.title">
+                <source>API key not stored</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.apiKey.notStored.message">
+                <source>The API key of the own model was not stored, because it could not be encrypted: this server offers neither sodium nor OpenSSL with AES-256-GCM, or the TYPO3 encryptionKey is missing. The key is never stored in plain text.</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.permissions.modelByom">
+                <source>Own AI models (Bring your own model)</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

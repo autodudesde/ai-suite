@@ -194,7 +194,9 @@ export default class ModalView extends View {
             GlobalInstructions.initializeTooltipForElement(
                 this.globalInstructionsButtonView.element,
                 this.globalInstructions,
-                () => this.promptInputView.element.value
+                () => this.promptInputView.element.value,
+                document,
+                () => this.element.querySelector('.ck-ai-plugin__body')?.getBoundingClientRect() ?? null
             );
         }
     }

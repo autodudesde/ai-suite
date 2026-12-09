@@ -40,14 +40,14 @@ The set of models offered to a given backend user depends on the AI-model permis
 | **Content generation** (tt_content) | New content element wizard (AI Suite Content tab) | OpenAI (ChatGPT), Anthropic/Claude, Mittwald (Ministral-3-14B-Instruct-2512), Meta Llama-3.3 (70B-Instruct) |
 | **Page-tree generation** | Backend module page-tree wizard | OpenAI (ChatGPT), Anthropic/Claude, Mittwald (Ministral-3-14B-Instruct-2512), Meta Llama-3.3 (70B-Instruct) |
 | **Translation** (records, pages, file metadata) | Localization wizard, list wizard, file metadata | DeepL, Google Translate, OpenAI (ChatGPT), Anthropic/Claude, Mittwald (Ministral-3-14B-Instruct-2512) |
-| **Easy Language** (accessibility rewrites) | CKEditor Easy Language plugin | OpenAI (ChatGPT), Anthropic/Claude, Meta Llama-3.3 (70B-Instruct) configurable via `easyLanguageLibrary` |
+| **Easy Language** (accessibility rewrites) | CKEditor Easy Language plugin | OpenAI (ChatGPT), Anthropic/Claude, Meta Llama-3.3 (70B-Instruct) or an [own model](#bring-your-own-model), configurable via `easyLanguageLibrary` |
 | **DeepL glossary sync** | Glossary sync button in the list module | DeepL |
 | **Image generation** | Image generation buttons on image fields and in the file list | GPT Image (OpenAI), Midjourney, Flux |
 | **Audits** (SEO, accessibility, GEO questions, content gap, topic clusters, competitors) | Audit module, page-tree context menu, page module tile | AutoDudes audit infrastructure; the text analysis runs on the model chosen per run or on `auditDefaultTextModel` |
-| **Translation on save** | Page module, CLI or directly on save (`autoTranslateMode`) | OpenAI (ChatGPT), DeepL, Google Translate, Anthropic/Claude, Mittwald (Ministral-3-14B-Instruct-2512) via `autoTranslateModel` |
+| **Translation on save** | Page module, CLI or directly on save (`autoTranslateMode`) | OpenAI (ChatGPT), DeepL, Google Translate, Anthropic/Claude, Mittwald (Ministral-3-14B-Instruct-2512) or an [own model](#bring-your-own-model), via `autoTranslateModel` |
 | **ChEddi chat** (optional extension) | Drawer on every backend page | OpenAI GPT-5.6 Luna, IONOS Qwen3.5-397B-A17B, IONOS Qwen3.8-27B, Claude Haiku 5.5, Claude Sonnet 5.5 |
 
-You can run these models through the AutoDudes credit system (a single API key, see [Licensing & credits](#licensing--credits)) or bring your own provider keys (BYOK).
+You can run these models through the AutoDudes credit system (a single API key, see [Licensing & credits](#licensing--credits)) or bring your own provider keys (BYOK). With a booked [own model endpoint](#bring-your-own-model) (BYOM), the models you add as records appear next to these in metadata, translation, content, page-tree and image generation, in the rich-text editor (AI assistant, Easy Language) and in ChEddi; file metadata only when the booking includes vision. BYOM is not offered for audits and Midjourney.
 
 ## Backend module
 
@@ -66,6 +66,7 @@ AI Suite adds a dedicated backend module whose dashboard gives access to the mai
 | **Statistics** | Usage per month and model, as reported by the AI Suite Server. |
 | **AI content** | Everything an AI feature wrote, with its edit state since generation (see [Transparency](#transparency-of-ai-generated-content-eu-ai-act-art-50)). |
 | **About this AI system** | Provider and roles under the EU AI Act. |
+| **Setup** | Admins only: a step-by-step setup of the connection (API key with connection test, own provider keys on plans that use them), data protection, automation, own models (BYOM), a backend user group with its AI Suite modules, permissions and records and, when installed, MCP and ChEddi. Each step is saved when you continue and can be skipped if optional, or marked as done right in the overview; reopening shows the current values, and the dashboard card shows how many steps are done; until the database schema is up to date the card is hidden, so run **Analyze Database Structure** first. Changing the server address, the GDPR mode, the HTTP basic authentication or a key asks for the password again (TYPO3 sudo mode, valid for 15 minutes for Setup and Settings). It never starts on its own. Other extensions add steps through `CollectOnboardingStepsEvent`. |
 
 AI Suite also adds a module under **File** (TYPO3 v14: **Media**) for file metadata generation and translation in bulk and, for admins, a CLI overview under **Admin Tools**. A toolbar item (`enable_toolbar_stats_item`) shows the credits at a glance (**Pack** = one-off credits remaining, **Plan** = subscription credits used).
 
@@ -81,7 +82,7 @@ AI Suite is maintained as one branch per TYPO3 major. Pick the AI Suite line tha
 
 AI Suite also needs:
 
-- TYPO3 system extensions: `backend`, `filelist`, `fluid`, `rte-ckeditor`, `seo`.
+- TYPO3 system extensions: `backend`, `filelist`, `fluid`, `reports`, `rte-ckeditor`, `seo`.
 - An **AI Suite API key** (from [autodudes.de](https://www.autodudes.de/)) for the credit-based providers, **or** your own provider keys (BYOK).
 
 **Suggested**
@@ -109,7 +110,7 @@ Or install via the **TYPO3 Extension Repository (TER)**, then run the database a
 2. Get an API key at [autodudes.de](https://www.autodudes.de/) (or prepare your own provider keys for BYOK).
 3. Add the key under **Web (TYPO3 v14: Content) → AI Suite → Settings** (or **Admin Tools → Settings → Extension Configuration → `ai_suite`**).
 4. Update the database under **Admin Tools → Maintenance → Analyze Database Structure**.
-5. Grant the relevant AI Suite feature and model permissions on the backend groups that should use it.
+5. Grant the relevant AI Suite feature and model permissions on the backend groups that should use it. Admins can do steps 3 and 5 in the **Setup** area of the backend module instead: it stores the key, tests the connection and sets up a backend user group. A new group starts with every feature selected except administration (settings, agencies), the MCP access rights (`enable_mcp_*`) and background workflow execution (`enable_cli_workflow_execution`), which have to be chosen explicitly; check the selection before assigning users to it.
 6. Enjoy the AI Suite.
 
 The extension ships a page TSconfig that sets `TCEMAIN.translateToMessage` to an empty value, so a
@@ -122,6 +123,7 @@ AI Suite can drive AI providers two ways:
 
 - **AutoDudes credits (single key).** One AI Suite API key unlocks every integrated provider; usage is billed against credits. Credits come as **Packs** (one-off, no subscription) and **Plans** (credits in a monthly/yearly subscription). The backend toolbar and dashboard show the remaining Pack credits and the Plan credits used.
 - **Bring your own keys (BYOK).** Configure your own provider keys (OpenAI, Anthropic, IONOS AI Model Hub for Flux and the IONOS models, Mittwald AI Model Hub, DeepL, Google Translate, Midjourney, and Staan for ChEddi's web research) in the extension configuration. Requests still go through the AI Suite Server, which uses your keys under your own contracts.
+- **Bring your own model (BYOM).** AutoDudes books one or more OpenAI-compatible endpoints of your own (for example OpenRouter, Langdock, Azure OpenAI or Telekom BusinessGPT) on your AI Suite API key, see [Bring your own model](#bring-your-own-model). Requests that use only such models spend no credits, alongside a Pack, Plan or subscription on the same key.
 
 See [autodudes.de](https://www.autodudes.de/) for current packages and pricing.
 
@@ -136,7 +138,7 @@ All settings live under **Admin Tools → Settings → Extension Configuration �
 | Setting | Default | Description |
 |---|---|---|
 | `aiSuiteApiKey` | _(empty)_ | Your AutoDudes AI Suite license key. Required for the credit-based providers. |
-| `aiSuiteServer` | `https://api.autodudes.de/` | AI Suite server endpoint. Change only for self-hosted / proxied setups. Must start with `https://`: the extension sends the API key with every request, so it refuses to save or call a plain `http://` URL. |
+| `aiSuiteServer` | `https://api.autodudes.de/` | AI Suite server endpoint. Change only for self-hosted / proxied setups. Must start with `https://`: the extension sends the API key with every request, so it refuses to save or call a plain `http://` URL. Changing it in the AI Suite settings or the setup asks for the password again. |
 | `aiSuiteSystemDomain` | _(empty)_ | Domain this installation is licensed for. When set, it is sent for every site, so one license covers all sites of a multi-site setup (e.g. microsites edited from one backend). Also needed for CLI and cron runs, where no HTTP host is available; empty detects it from the backend host or the site configuration. |
 
 ### Translation
@@ -145,11 +147,12 @@ All settings live under **Admin Tools → Settings → Extension Configuration �
 |---|---|---|
 | `translateFlexFormFields` | `1` | Also translate FlexForm field values, not just regular columns. |
 | `translatePlainHtml` | `0` | Also translate the markup of "Plain HTML" content elements (`bodytext` of CType `html`). The translation is written unfiltered and rendered in the frontend as it is, so a manipulated answer could place a script there. Off: the field is neither sent nor written. |
-| `easyLanguageLibrary` | `ChatGPT` | Model used for Easy Language rewrites (`ChatGPT`, `Anthropic`, or `AiSuiteTextUltimate` / Meta Llama-3.3). |
+| `easyLanguageLibrary` | `ChatGPT` | Model used for Easy Language rewrites (`ChatGPT`, `Anthropic`, `AiSuiteTextUltimate` / Meta Llama-3.3, or an own model as `Byom<uid>`). |
 | `disableTranslationFunctionality` | `0` | Master switch that unregisters the translation decorators (`DatabaseRecordList` and the core's page-localization handler) and the translation DataHandler hooks, translation on save included. |
 | `enableAutoTranslateOnSave` | `0` | Translate content elements into all site languages automatically when they are saved. |
 | `autoTranslateMode` | `pageModule` | `pageModule` applies finished translations when the page module is opened (status shown in the page tree), `cli` hands the translation to `ai-suite:process-tasks` (needs EXT:scheduler, an active Scheduler task for that command and `enable_cli_workflow_execution` for the saving editor), `direct` translates synchronously on save (blocks the save, only for few languages). |
-| `autoTranslateModel` | `ChatGPT` | Model used for translation on save (`ChatGPT`, `Deepl`, `GoogleTranslate`, `Anthropic`, `MittwaldMinistral14B`). |
+| `autoTranslateNewElementsOnly` | `0` | Only newly created content elements are translated on save. Later changes to an element are not carried into its existing translations, so translations corrected by hand are kept. |
+| `autoTranslateModel` | `ChatGPT` | Model used for translation on save (`ChatGPT`, `Deepl`, `GoogleTranslate`, `Anthropic`, `MittwaldMinistral14B`, or an own model as `Byom<uid>`). |
 | `autoTranslateMaxElementsPerSave` | `15` | Safety cap per save: a save that changes more elements skips automatic translation and notifies the editor. `0` = no limit. |
 
 ### Metadata
@@ -159,7 +162,7 @@ All settings live under **Admin Tools → Settings → Extension Configuration �
 | `metadataSuggestionCount` | `5` | Number of suggestions generated per metadata request (1 to 5). |
 | `metadataAutogenerateTitle` | _(off)_ | Auto-generate image titles on upload. |
 | `metadataAutogenerateAlternative` | _(off)_ | Auto-generate alternative text on upload. |
-| `metadataAutogenerateModel` | `Vision` | Model used for auto-generated file metadata. |
+| `metadataAutogenerateModel` | `Vision` | Model used for auto-generated file metadata; it must read images (`Vision`, `MittwaldMinistral14BVision`, or an own model as `ByomVision<uid>`). |
 | `metadataAutogenerateApproach` | `taskEngine` | `taskEngine` queues suggestions for review; `saveDirectly` writes the first suggestion immediately. |
 | `metadataAutogeneratePrompt` | _(empty)_ | Own prompt for file metadata generated on upload; replaces the predefined instruction. |
 | `minPlausiblePageContentLength` | `100` | Minimum length in bytes of the fetched page HTML, markup included (it must also contain `<html` or `<body`). A shorter answer counts as no usable page content and is not sent for page metadata generation. |
@@ -290,6 +293,36 @@ Use the same pattern for every other key; `basicAuth.pass` is nested as
 `['ai_suite']['basicAuth']['pass']`. A key set as a group override in
 `be_groups` takes precedence for non-admins and is still stored in the database.
 
+### Bring your own model
+
+An admin adds each own model as a record **Own AI model (Bring your own model)** with the list module, either on the root page (page 0) or in a folder:
+
+| Field | Content |
+|---|---|
+| Title | The name editors see in the model selection |
+| Own icon | Optional SVG, PNG or WebP shown next to the model; without one the model shows a plug |
+| Booking | One of the endpoints booked on your AI Suite API key, as reported by the AI Suite Server |
+| Purpose | Text (text features, vision and ChEddi, as far as the booking includes them) or image generation |
+| Model | The model name at the provider (for Azure OpenAI the deployment name, for BusinessGPT the deployment ID) |
+| API key | Your key at the provider (for BusinessGPT the client secret of your Microsoft Entra application) |
+| API version | Azure OpenAI only |
+
+The base URL of an endpoint is part of the booking and kept on the AI Suite Server, never in the record. A record whose booking has ended or no longer belongs to the API key disappears from every selection. Several records can share one booking, for example two models of the same OpenRouter account. With `forceGdpa = 1`, only bookings marked as GDPR-compliant are offered. The key is stored encrypted in `tx_aisuite_domain_model_byom_model` (sodium, or OpenSSL with AES-256-GCM where sodium is missing; the key for that is derived from the TYPO3 `encryptionKey`), never in plain text, also not in the record history. If the `encryptionKey` changes, stored keys can no longer be read: the model then reports that it cannot be used, and the key has to be entered again. The key goes with every request that uses the model to the AI Suite Server, which calls the endpoint with it. Who may use the models is set with the single model permission `Byom`.
+
+Where the record lives decides where the model is offered:
+
+| Stored on | Offered |
+|---|---|
+| The root page (page 0) | Everywhere, also where no page is involved |
+| A folder inside a site | Only for pages of that site; a nested site keeps its models to itself |
+| A folder outside any site | Nowhere |
+
+Where no page is involved, only models on the root page are offered: the file list and the folder-based file workflows, metadata on upload, the AI Suite settings, the setup, the language file translation, the ChEddi chat, the MCP tools that work without a page and the model choice of `ai-suite:execute-workflow` and its Scheduler task; a site model still runs there when its identifier is given with `--model`. A request with a model of another site is refused before it reaches the AI Suite Server, with the message that the model is not available on this site.
+
+An own icon is copied to `typo3temp/assets/ai_suite/byom/` and registered as `tx-aisuite-model-byom-<uid>`, an SVG cleaned with the core's SVG sanitizer first, so a file placed in the storage without the upload is cleaned as well. The list of icons is cached and rebuilt when a model is saved or deleted; after replacing the file itself in the file list, save the model again or flush the caches.
+
+Own models appear wherever an editor picks a model, and also in the settings that fix a model for a feature: `autoTranslateModel` (automatic translation on save), `easyLanguageLibrary` (easy language in the RTE) and `metadataAutogenerateModel` (metadata on upload, vision models only). The AI Suite settings offer each of them as a selection of the models that feature can use; the extension configuration of the core shows a plain field that takes the model identifier (`Byom<uid>`, `ByomVision<uid>` for vision). A configured model that is no longer available stays selected and is marked as not available. Automatic translation still checks the model permission of the editor, so editors need `Byom` for it; easy language and metadata on upload run on the configured model for everyone. Switching the setup to EU-only processing keeps an own model whose booking is GDPR-compliant and replaces any other.
+
 ## Backend-group permissions
 
 AI Suite gates access on two independent axes that both apply on every action: **per feature** and **per AI model**. Both are TYPO3 custom permission options set on each backend group (`be_groups`) under the **AI Suite Features** (`tx_aisuite_features`) and **AI Suite Models** (`tx_aisuite_models`) sections. A user needs the feature flag for the action **and** the model flag for the model that action uses.
@@ -338,6 +371,7 @@ AI Suite gates access on two independent axes that both apply on every action: *
 | `Flux` | Flux |
 | `Deepl` | DeepL |
 | `GoogleTranslate` | Google Translate |
+| `Byom` | Every own model added as a [BYOM record](#bring-your-own-model) |
 
 > Flags and keys are registered in `ext_tables.php` (`customPermOptions`); their labels live in `Resources/Private/Language/locallang_tca.xlf` (`aiSuite.permissions.*`). The optional extensions add their own entries to both sections: `ai_suite_mcp` the flags `enable_mcp_access`, `enable_mcp_media_upload` and `enable_mcp_rendered_page_read` (and it relabels `enable_audit` to cover its audit tools). ChEddi keeps its permissions in two lists of its own, *ChEddi Features* and *ChEddi Models*, set independently of the ones above; see the ChEddi README.
 
@@ -348,6 +382,8 @@ AI Suite gates access on two independent axes that both apply on every action: *
 Add AI-generated SEO metadata (title, description, abstract, Open Graph and Twitter fields) to pages, and alternative text / title / description to files. Available as **field controls** next to the relevant TCA fields for a single record, and as **bulk operations** through the WorkflowManager / TaskEngine for whole folders or page subtrees. File metadata can be **auto-generated on upload** (`metadataAutogenerate*`), either queued for review in the TaskEngine or saved directly.
 
 Page abstracts are generated from the page's rendered frontend content, fetched from its live frontend URL (workspace 0), also when the editor works in a workspace: the AI never reads a workspace draft. Custom doktypes that do not render meaningful content yield a thin or generic abstract, that is expected behaviour, not a bug. `minPlausiblePageContentLength` only rejects fetched pages shorter than the threshold; it does not make a thin abstract better.
+
+Image metadata works for JPEG, PNG, GIF and WebP. Two PSR-14 events let another extension take in more formats: a listener to `ModifySupportedImageMimeTypesEvent` adds a MIME type (for example `image/avif`), which enables the field controls, the workflows and the upload generation for it; a listener to `BeforeImageSubmissionEvent` replaces the file's bytes before they are sent, for example with a scaled PNG. What goes out has to be JPEG, PNG, GIF or WebP, otherwise the request is refused as an unsupported format.
 
 ### Content creation & optimization
 
@@ -389,7 +425,9 @@ or `Failed to localize content element` (with the source uid).
 With `enableAutoTranslateOnSave`, a saved content element is translated into all languages of its
 site. `autoTranslateMode` decides when the result lands: when the page module is opened (the page
 tree shows the status), through `ai-suite:process-tasks`, or synchronously during the save.
-`autoTranslateMaxElementsPerSave` keeps a bulk edit from starting a large translation run. It needs
+With `autoTranslateNewElementsOnly`, only the first save of a new element translates it; saving an
+existing element afterwards starts nothing, and the edit form shows the synchronous-mode notice only
+for new elements. `autoTranslateMaxElementsPerSave` keeps a bulk edit from starting a large translation run. It needs
 `enable_auto_translation` and the permission for the `autoTranslateModel` (in the `cli` mode also
 `enable_cli_workflow_execution` and an active Scheduler task for `ai-suite:process-tasks`), only targets languages
 the page is already translated into and whose content is not in free mode, and never runs inside a
@@ -408,7 +446,9 @@ discarded automatically, and SEO and accessibility results can be exported as CS
 from the module, from the **AI Suite** entry of the page-tree context menu, or through ChEddi or an
 MCP client, and always measure the live page, also when the editor is inside a workspace. From a
 result, an **AI fix wizard** proposes and applies corrections, and a batch run audits a whole page
-subtree with a cost estimate beforehand. The page module shows a tile with the stored scores of the page, and with
+subtree with a cost estimate beforehand. Starting an audit ends on a result page that can be reloaded
+without running the audit again: a page audit shows its stored result, an audit of an external URL
+keeps its result for one day, visible only to the user who ran it. The page module shows a tile with the stored scores of the page, and with
 `typo3/cms-dashboard` installed a dashboard widget shows the score distribution.
 
 ### Image generation
@@ -448,7 +488,7 @@ vendor/bin/typo3 ai-suite:process-tasks
 vendor/bin/typo3 ai-suite:retry-tasks
 ```
 
-`ai-suite:execute-workflow` is driven entirely by options, so a scheduled run never prompts:
+`ai-suite:execute-workflow` takes every value as an option; options left out are asked for in an interactive shell, while a scheduled run never prompts:
 `--type`/`-t` and `--model`/`-m` pick workflow and AI model, `--start-from-pid`, `--depth`,
 `--page-type`, `--column`, `--sys-language`, `--show-only-empty` and `--include-hidden` select the
 pages for a metadata run, `--source-language`, `--target-language` and `--translation-scope` a
@@ -520,8 +560,9 @@ AI Suite adds the following custom tables (schema in `ext_tables.sql`):
 | `tx_aisuite_domain_model_backgroundtask` | TaskEngine background tasks |
 | `tx_aisuite_audit_result` | Stored audit results per page, language and audit type |
 | `tx_aisuite_domain_model_provenance` | Provenance register of the records an AI feature wrote |
+| `tx_aisuite_domain_model_byom_model` | Own models (BYOM) with their booking, model name and provider key |
 
-It also adds columns to `be_groups` for the per-group overrides of the API keys (all but `staanApiKey`), `deeplApiMode` and `mediaStorageFolder`; the permissions themselves are TYPO3 custom permission options.
+It also adds columns to `be_groups` for the per-group overrides of the API keys (all but `staanApiKey`), `deeplApiMode` and `mediaStorageFolder`, and `tx_aisuite_onboarding_key`, which marks the user group the setup manages; the permissions themselves are TYPO3 custom permission options.
 
 ## MCP server (optional sub-extension)
 
@@ -538,7 +579,7 @@ See the [`ai_suite_mcp` extension on the TYPO3 Extension Repository](https://ext
 ChEddi (`autodudes/cheddi`, extension key `cheddi`) puts a chat drawer on every backend page. Editors say in plain language what they need, and ChEddi works on the real records through the tools of `ai_suite_mcp`, run inside the backend as the logged-in user and with exactly that user's permissions. Read-only steps run on their own unless they carry a fixed credit cost (the audits), in which case they are confirmed like a write; every write needs a click and a destructive one a second click. By default the changes land in a workspace draft the editor can publish or discard from the drawer.
 
 - **Dependencies:** `ai_suite`, `ai_suite_mcp`, `workspaces`, `reports` and `scheduler`; Composer pulls them in.
-- **Access:** the backend-group flag `tx_cheddi_features:enable_cheddi_interface` plus at least one chat model under `tx_cheddi_models` (`OpenAiLuna`, `IonosQwen35`, `IonosQwen38`, `ClaudeHaiku55`, `ClaudeSonnet55`). The experimental web research has its own flag, `tx_cheddi_features:enable_web_research`.
+- **Access:** the backend-group flag `tx_cheddi_features:enable_cheddi_interface` plus at least one chat model under `tx_cheddi_models` (`OpenAiLuna`, `IonosQwen35`, `IonosQwen38`, `ClaudeHaiku55`, `ClaudeSonnet55`, or `Byom` for own models whose booking includes chat). The experimental web research has its own flag, `tx_cheddi_features:enable_web_research`.
 - **AI Suite Server:** every turn goes through the server configured here (`aiSuiteServer`, `aiSuiteApiKey`), also on plans that run on your own keys.
 - **Settings:** ChEddi's own settings are prefixed `chat*`. Settings with an `ai_suite_mcp` counterpart inherit it (GDPR mode comes from `ai_suite`), table lists extend the MCP lists, and markup and GDPR settings can only tighten; `chatWriteMode` and `chatLogVerbose` replace the MCP value.
 
@@ -573,7 +614,8 @@ operated by AutoDudes (`aiSuiteServer`), which reaches the AI providers, also wi
   the TYPO3 extension configuration (`settings.php`) and in `be_groups` for group
   overrides, in plain text. Protect these files and database backups like credentials. Own
   provider keys also leave the installation: they go with every request that uses them to the AI
-  Suite Server, which calls the provider with them.
+  Suite Server, which calls the provider with them. The same applies to the keys of
+  [own models](#bring-your-own-model), which are stored encrypted in `tx_aisuite_domain_model_byom_model`.
 - **Content leaves the installation.** The content a feature works on is sent to the AI Suite Server
   and to the chosen AI provider. Use the [GDPR mode](#gdpr) (`forceGdpa`) and the model permissions
   to limit which providers are used.
@@ -592,7 +634,9 @@ operated by AutoDudes (`aiSuiteServer`), which reaches the AI providers, also wi
 - Grant the AI Suite permissions only to the backend groups that need them. With
   `enable_global_settings`, a non-admin can change the module settings, but not `aiSuiteServer`,
   `forceGdpa`, the API keys or the HTTP basic authentication: those are shown read-only and can
-  only be changed by administrators.
+  only be changed by administrators. An administrator who changes them is asked for the password
+  again (TYPO3 sudo mode, valid for 15 minutes), so a taken-over session cannot send the keys to
+  another server.
 - Keep `aiSuiteServer` on the default unless AutoDudes gives you another address; it has to use
   HTTPS.
 - To keep content with EU providers, set `forceGdpa = 1` and switch `easyLanguageLibrary` and
@@ -632,8 +676,9 @@ fixes from 12.4.46 on require TYPO3 Extended Long Term Support (ELTS). The minim
    installed.
 3. Run **Analyze Database Structure** twice: the first run renames the
    [AI Suite tables](#database-tables) and the `be_groups` columns to `zzz_deleted_…`, the second
-   drops them. This deletes the stored group keys, prompts, glossaries, background tasks,
-   audit results and the provenance register.
+   drops them. This deletes the stored group keys, prompts, glossaries, global instructions, own
+   models with their keys, background tasks, audit results and the provenance register. Delete
+   `typo3temp/assets/ai_suite/` as well, which holds the copied icons of own models.
 4. Delete the `ai_suite` entry under `EXTENSIONS` in `settings.php`, which still holds the API keys
    after the uninstall.
 5. Content AI Suite wrote into your records and files (metadata, translations, generated images in

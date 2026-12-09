@@ -23,7 +23,7 @@ use AutoDudes\AiSuite\Enumeration\GenerationLibraryEnumeration;
 use AutoDudes\AiSuite\Service\AiSuiteContext;
 use AutoDudes\AiSuite\Service\CliCommandAvailabilityService;
 use AutoDudes\AiSuite\Service\DirectiveService;
-use AutoDudes\AiSuite\Service\MetadataService;
+use AutoDudes\AiSuite\Service\ImageMimeTypeService;
 use AutoDudes\AiSuite\Service\PromptTemplateScopeService;
 use AutoDudes\AiSuite\Service\SendRequestService;
 use AutoDudes\AiSuite\Service\TaskEngineLinkService;
@@ -68,6 +68,7 @@ class FileMetadataController extends AbstractBackendController
         protected readonly CliCommandAvailabilityService $cliCommandAvailabilityService,
         protected readonly PromptTemplateScopeService $promptTemplateScopeService,
         protected readonly TaskEngineLinkService $taskEngineLinkService,
+        protected readonly ImageMimeTypeService $imageMimeTypeService,
     ) {
         parent::__construct(
             $moduleTemplateFactory,
@@ -86,7 +87,7 @@ class FileMetadataController extends AbstractBackendController
         $response = new Response();
 
         try {
-            $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::METADATA, 'createMetadata', ['text']);
+            $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::METADATA, 'createMetadata', ['text'], (int) (((array) $request->getParsedBody())['workflowFileReferencesPrepare']['startFromPid'] ?? 0));
             if ('Error' === $librariesAnswer->getType()) {
                 return $this->jsonError($response, $librariesAnswer->getMessage());
             }
@@ -121,14 +122,14 @@ class FileMetadataController extends AbstractBackendController
                     return false;
                 }
 
-                return !in_array($fileReference['fileMimeType'], MetadataService::SUPPORTED_IMAGE_MIME_TYPES);
+                return !$this->imageMimeTypeService->isSupported((string) $fileReference['fileMimeType']);
             });
             $params['fileReferences'] = array_filter($foundFileReferences, function ($fileReference) {
                 if (!$this->aiSuiteContext->backendUserService->canEditRecord('sys_file_reference', (int) $fileReference['uid'])) {
                     return false;
                 }
 
-                return in_array($fileReference['fileMimeType'], MetadataService::SUPPORTED_IMAGE_MIME_TYPES);
+                return $this->imageMimeTypeService->isSupported((string) $fileReference['fileMimeType']);
             });
             $sysFileReferenceUids = array_column($params['fileReferences'], 'uid');
             $alreadyPendingFiles = $this->backgroundTaskRepository->fetchAlreadyPendingEntries($sysFileReferenceUids, 'sys_file_reference', $params['column']);
@@ -160,6 +161,7 @@ class FileMetadataController extends AbstractBackendController
                 'parentUuid' => $this->aiSuiteContext->uuidService->generateUuid(),
                 'content' => $output,
                 'availableSysLanguages' => $availableLanguages,
+                'selectedSysLanguage' => $sysLanguageToUse,
                 'notification' => $notification,
             ]);
         } catch (\Exception $e) {
@@ -212,6 +214,7 @@ class FileMetadataController extends AbstractBackendController
             $workflowData['textAiModel'],
             $this->requestService,
             $this->backgroundTaskRepository,
+            pageId: $this->workflowProcessingService->fileReferenceScopePage($fileReferences),
         );
         if (null !== $errorMessage) {
             return $this->logError($errorMessage, $response, 503);

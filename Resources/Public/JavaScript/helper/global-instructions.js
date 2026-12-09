@@ -39,60 +39,61 @@ class GlobalInstructions {
     }
 
 
-    initializeTooltipForElement(element, globalInstructions, getPromptContent, context = document) {
-        let hideTimeout;
+    hideTimeout = null;
+    boundElements = new WeakSet();
+
+    cancelHide() {
+        clearTimeout(this.hideTimeout);
+        this.hideTimeout = null;
+    }
+
+    scheduleHide(hide) {
+        this.cancelHide();
+        this.hideTimeout = setTimeout(hide, 100);
+    }
+
+    initializeTooltipForElement(element, globalInstructions, getPromptContent, context = document, getBounds = null) {
+        if (this.boundElements.has(element)) {
+            return;
+        }
+        this.boundElements.add(element);
+        const hide = () => this.hideGlobalInstructionTooltip(context);
 
         element.addEventListener('mouseenter', () => {
-            clearTimeout(hideTimeout);
+            this.cancelHide();
             const promptContent = typeof getPromptContent === 'function' ? getPromptContent(element) : getPromptContent;
             this.showGlobalInstructionTooltip(globalInstructions, promptContent, element, () => {
                 const tooltip = context.querySelector('.ai-suite-global-instruction-tooltip');
                 if (tooltip) {
-                    tooltip.addEventListener('mouseenter', () => {
-                        clearTimeout(hideTimeout);
-                    });
-                    tooltip.addEventListener('mouseleave', () => {
-                        hideTimeout = setTimeout(() => {
-                            this.hideGlobalInstructionTooltip(context);
-                        }, 100);
-                    });
+                    tooltip.addEventListener('mouseenter', () => this.cancelHide());
+                    tooltip.addEventListener('mouseleave', () => this.scheduleHide(hide));
                 }
-            }, context);
+            }, context, getBounds?.() ?? null);
         });
 
-        element.addEventListener('mouseleave', () => {
-            hideTimeout = setTimeout(() => {
-                this.hideGlobalInstructionTooltip(context);
-            }, 100);
-        });
+        element.addEventListener('mouseleave', () => this.scheduleHide(hide));
     }
 
     initializeTooltipForElementMultiStepWizard(element, globalInstructions, getPromptContent, modal) {
-        let hideTimeout;
+        if (this.boundElements.has(element)) {
+            return;
+        }
+        this.boundElements.add(element);
+        const hide = () => this.hideGlobalInstructionTooltipMultiStepWizard(modal);
 
         element.addEventListener('mouseenter', () => {
-            clearTimeout(hideTimeout);
+            this.cancelHide();
             const promptContent = typeof getPromptContent === 'function' ? getPromptContent(element) : getPromptContent;
             this.showGlobalInstructionTooltipMultiStepWizard(globalInstructions, promptContent, element, () => {
                 const tooltip = modal.find('.ai-suite-global-instruction-tooltip');
                 if (tooltip.length > 0) {
-                    tooltip.on('mouseenter', () => {
-                        clearTimeout(hideTimeout);
-                    });
-                    tooltip.on('mouseleave', () => {
-                        hideTimeout = setTimeout(() => {
-                            this.hideGlobalInstructionTooltipMultiStepWizard(modal);
-                        }, 100);
-                    });
+                    tooltip.on('mouseenter', () => this.cancelHide());
+                    tooltip.on('mouseleave', () => this.scheduleHide(hide));
                 }
             }, modal);
         });
 
-        element.addEventListener('mouseleave', () => {
-            hideTimeout = setTimeout(() => {
-                this.hideGlobalInstructionTooltipMultiStepWizard(modal);
-            }, 100);
-        });
+        element.addEventListener('mouseleave', () => this.scheduleHide(hide));
     }
 
     hideGlobalInstructionTooltip(context = document) {
@@ -109,10 +110,10 @@ class GlobalInstructions {
         }
     }
 
-    showGlobalInstructionTooltip(globalInstructions, textareaContent, buttonElement = null, callback = null, context = document) {
+    showGlobalInstructionTooltip(globalInstructions, textareaContent, buttonElement = null, callback = null, context = document, bounds = null) {
         this.hideGlobalInstructionTooltip(context);
 
-        const tooltip = this.createTooltip(buttonElement);
+        const tooltip = this.createTooltip(buttonElement, bounds);
         tooltip.innerHTML = this.generateTooltipContent(globalInstructions, textareaContent);
 
         const targetElement = context === document ? document.body : (context.querySelector('dialog') ?? context);
@@ -135,11 +136,11 @@ class GlobalInstructions {
         callback?.();
     }
 
-    createTooltip(buttonElement) {
+    createTooltip(buttonElement, bounds = null) {
         const tooltip = document.createElement('div');
         tooltip.className = 'ai-suite-global-instruction-tooltip';
 
-        const positioning = this.calculateTooltipPosition(buttonElement);
+        const positioning = this.calculateTooltipPosition(buttonElement, bounds);
         tooltip.style.cssText = `
             ${positioning}
             background: var(--typo3-component-bg, #fff);
@@ -155,30 +156,32 @@ class GlobalInstructions {
         return tooltip;
     }
 
-    calculateTooltipPosition(buttonElement) {
+    /**
+     * @param {{top: number, bottom: number}|null} bounds
+     */
+    calculateTooltipPosition(buttonElement, bounds = null) {
         if (!buttonElement) {
             return `position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);`;
         }
 
-        const { left, top, width, height } = buttonElement.getBoundingClientRect();
-        const tooltipWidth = 500;
-        const tooltipMaxHeight = 400;
+        const { left, top, bottom } = buttonElement.getBoundingClientRect();
         const margin = 10;
+        const gap = 4;
+        const tooltipWidth = Math.min(500, window.innerWidth - 2 * margin);
+        const tooltipMaxHeight = 400;
 
-        let tooltipLeft = left + width + margin;
-        let tooltipTop = top;
+        const tooltipLeft = Math.max(margin, Math.min(left, window.innerWidth - tooltipWidth - margin));
+        const upperEdge = Math.max(margin, bounds?.top ?? margin);
+        const lowerEdge = Math.min(window.innerHeight - margin, bounds?.bottom ?? window.innerHeight);
+        const spaceBelow = lowerEdge - bottom - gap;
+        const spaceAbove = top - gap - upperEdge;
+        const horizontal = `position: fixed; left: ${tooltipLeft}px; width: ${tooltipWidth}px;`;
 
-        if (tooltipLeft + tooltipWidth > window.innerWidth) {
-            tooltipLeft = left - tooltipWidth - margin;
+        if (spaceBelow >= tooltipMaxHeight || spaceBelow >= spaceAbove) {
+            return `${horizontal} top: ${bottom + gap}px; max-height: ${Math.min(tooltipMaxHeight, spaceBelow)}px;`;
         }
-        if (tooltipTop + tooltipMaxHeight > window.innerHeight) {
-            tooltipTop = window.innerHeight - tooltipMaxHeight - margin;
-        }
 
-        tooltipLeft = Math.max(margin, tooltipLeft);
-        tooltipTop = Math.max(margin, tooltipTop);
-
-        return `position: fixed; top: ${tooltipTop}px; left: ${tooltipLeft}px; width: ${tooltipWidth}px; max-height: ${tooltipMaxHeight}px;`;
+        return `${horizontal} bottom: ${window.innerHeight - top + gap}px; max-height: ${Math.min(tooltipMaxHeight, spaceAbove)}px;`;
     }
 
     generateTooltipContent(globalInstructions, textareaContent) {
@@ -252,14 +255,6 @@ class GlobalInstructions {
                     const globalInstructions = ev.target.dataset.globalInstructions;
                     const promptContentFunction = () => self.createPromptContent(ev.target, ajaxContainer);
                     self.initializeTooltipForElement(ev.target, globalInstructions, promptContentFunction, ajaxContainer);
-                }
-            }, true);
-
-            ajaxContainer.addEventListener('mouseleave', function(ev) {
-                if(ev && ev.target && ev.target.classList && ev.target.classList.contains('global-instruction-tooltip')) {
-                    setTimeout(() => {
-                        self.hideGlobalInstructionTooltip(ajaxContainer);
-                    }, 100);
                 }
             }, true);
         }

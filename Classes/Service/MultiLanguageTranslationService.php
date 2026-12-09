@@ -233,7 +233,8 @@ class MultiLanguageTranslationService
                     strtoupper($targetIsoCode),
                     [
                         'translate' => $model,
-                    ]
+                    ],
+                    pageId: $pageId,
                 );
 
                 if ('Error' === $answer->getType()) {
@@ -392,6 +393,7 @@ class MultiLanguageTranslationService
                         $targetLanguageUid,
                         $rootPageId,
                     ),
+                    pageId: $rootPageId,
                 );
 
                 if (null !== $errorMessage) {

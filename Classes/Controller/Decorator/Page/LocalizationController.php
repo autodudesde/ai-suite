@@ -8,6 +8,7 @@ use AutoDudes\AiSuite\Domain\Repository\PagesRepository;
 use AutoDudes\AiSuite\Service\LocalizationService;
 use AutoDudes\AiSuite\Service\MetadataService;
 use AutoDudes\AiSuite\Service\SiteService;
+use AutoDudes\AiSuite\Utility\ByomIdentifierUtility;
 use B13\Container\Service\RecordLocalizeSummaryModifier;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -114,6 +115,8 @@ class LocalizationController extends \TYPO3\CMS\Backend\Controller\Page\Localiza
             && $params['action'] !== static::ACTION_LOCALIZE_WHOLE_PAGE_DEEPL
             && $params['action'] !== static::ACTION_LOCALIZE_WHOLE_PAGE_AISUITETEXTULTIMATE
             && $params['action'] !== static::ACTION_LOCALIZE_WHOLE_PAGE_MITTWALDMINISTRAL14B
+            && !$this->isOwnModelAction($params['action'], 'localize')
+            && !$this->isOwnModelAction($params['action'], 'copyFromLanguage')
         ) {
             $response = new Response('php://temp', 400, ['Content-Type' => 'application/json; charset=utf-8']);
             $response->getBody()->write('Invalid action "'.$params['action'].'" called.');
@@ -230,6 +233,7 @@ class LocalizationController extends \TYPO3\CMS\Backend\Controller\Page\Localiza
                     || $params['action'] === static::ACTION_LOCALIZE_DEEPL
                     || $params['action'] === static::ACTION_LOCALIZE_AISUITETEXTULTIMATE
                     || $params['action'] === static::ACTION_LOCALIZE_MITTWALDMINISTRAL14B
+                    || $this->isOwnModelAction($params['action'], 'localize')
                 ) {
                     $cmd['tt_content'][$currentUid] = [
                         'localize' => $destLanguageId,
@@ -241,6 +245,7 @@ class LocalizationController extends \TYPO3\CMS\Backend\Controller\Page\Localiza
                         || $params['action'] === static::ACTION_LOCALIZE_DEEPL
                         || $params['action'] === static::ACTION_LOCALIZE_AISUITETEXTULTIMATE
                         || $params['action'] === static::ACTION_LOCALIZE_MITTWALDMINISTRAL14B
+                        || $this->isOwnModelAction($params['action'], 'localize')
                     ) {
                         $siteService = GeneralUtility::makeInstance(SiteService::class);
                         $cmd['localization'][0]['aiSuite']['translateAi'] = str_replace('localize', '', $params['action']);
@@ -262,6 +267,7 @@ class LocalizationController extends \TYPO3\CMS\Backend\Controller\Page\Localiza
                         || $params['action'] === static::ACTION_COPY_DEEPL
                         || $params['action'] === static::ACTION_COPY_AISUITETEXTULTIMATE
                         || $params['action'] === static::ACTION_COPY_MITTWALDMINISTRAL14B
+                        || $this->isOwnModelAction($params['action'], 'copyFromLanguage')
                     ) {
                         $siteService = GeneralUtility::makeInstance(SiteService::class);
                         $cmd['localization'][0]['aiSuite']['translateAi'] = str_replace('copyFromLanguage', '', $params['action']);
@@ -350,7 +356,7 @@ class LocalizationController extends \TYPO3\CMS\Backend\Controller\Page\Localiza
             self::ACTION_LOCALIZE_WHOLE_PAGE_DEEPL,
             self::ACTION_LOCALIZE_WHOLE_PAGE_AISUITETEXTULTIMATE,
             self::ACTION_LOCALIZE_WHOLE_PAGE_MITTWALDMINISTRAL14B,
-        ]);
+        ]) || $this->isOwnModelAction($action, 'localizeWholePage');
     }
 
     protected function isAiLocalizeAction(string $action): bool
@@ -362,7 +368,17 @@ class LocalizationController extends \TYPO3\CMS\Backend\Controller\Page\Localiza
             self::ACTION_LOCALIZE_DEEPL,
             self::ACTION_LOCALIZE_AISUITETEXTULTIMATE,
             self::ACTION_LOCALIZE_MITTWALDMINISTRAL14B,
-        ]);
+        ]) || $this->isOwnModelAction($action, 'localize');
+    }
+
+    protected function isOwnModelAction(string $action, string $prefix): bool
+    {
+        if (!str_starts_with($action, $prefix)) {
+            return false;
+        }
+        $parsed = ByomIdentifierUtility::parse(substr($action, \strlen($prefix)));
+
+        return null !== $parsed && ByomIdentifierUtility::TEXT === $parsed[0];
     }
 
     protected function addFlashMessage(string $message, ContextualFeedbackSeverity $severity): void

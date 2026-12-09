@@ -62,6 +62,8 @@ class WorkflowProcessingService implements SingletonInterface
         protected readonly GlossarService $glossarService,
         protected readonly FolderSelectionService $folderSelectionService,
         protected readonly TcaCompatibilityService $tcaCompatibilityService,
+        protected readonly ByomModelService $byomModelService,
+        protected readonly ImageMimeTypeService $imageMimeTypeService,
     ) {}
 
     /**
@@ -229,6 +231,7 @@ class WorkflowProcessingService implements SingletonInterface
                 $backgroundTaskRepository,
                 $this->buildPageTranslationGlossaryParameters($group['payload'], $sourceLanguageUid, $targetLanguageUid, (int) $rootPageId, $withGlossary),
                 $requestSystemDomain,
+                (int) $rootPageId,
             );
             if (null !== $errorMessage) {
                 return $errorMessage;
@@ -446,6 +449,14 @@ class WorkflowProcessingService implements SingletonInterface
     }
 
     /**
+     * @param array<int|string, mixed> $fileReferences
+     */
+    public function fileReferenceScopePage(array $fileReferences): int
+    {
+        return $this->byomModelService->scopePageOf('sys_file_reference', (int) array_key_first($fileReferences));
+    }
+
+    /**
      * @param list<array<string, mixed>> $payload
      * @param list<BackgroundTask>       $bulkPayload
      * @param array<string, mixed>       $extraParams
@@ -463,6 +474,7 @@ class WorkflowProcessingService implements SingletonInterface
         BackgroundTaskRepository $backgroundTaskRepository,
         array $extraParams = [],
         ?string $requestSystemDomain = null,
+        int $pageId = 0,
     ): ?string {
         if (0 === count($payload)) {
             return null;
@@ -480,6 +492,7 @@ class WorkflowProcessingService implements SingletonInterface
             $languageCode,
             [$modelKey => $model],
             $requestSystemDomain,
+            pageId: $pageId,
         );
 
         if ('Error' === $answer->getType()) {
@@ -518,6 +531,7 @@ class WorkflowProcessingService implements SingletonInterface
         $total = count($pages);
         $maxBytes = $this->directiveService->getEffectiveMaxUploadSize();
         $maxItems = $this->directiveService->getEffectiveMaxItemsPerRequest();
+        $scopePageId = (int) array_key_first($pages);
 
         foreach ($pages as $pageUid => $pageSlug) {
             try {
@@ -552,6 +566,7 @@ class WorkflowProcessingService implements SingletonInterface
                     $backgroundTaskRepository,
                     [],
                     $requestSystemDomain,
+                    $scopePageId,
                 );
 
                 if (null !== $errorMessage) {
@@ -591,6 +606,7 @@ class WorkflowProcessingService implements SingletonInterface
             $backgroundTaskRepository,
             [],
             $requestSystemDomain,
+            $scopePageId,
         );
 
         if (null !== $errorMessage) {
@@ -704,6 +720,7 @@ class WorkflowProcessingService implements SingletonInterface
                     $backgroundTaskRepository,
                     $this->buildPageTranslationGlossaryParameters($payload, $sourceLanguageUid, $targetLanguageUid, $chunkRootPageId, $withGlossary),
                     $requestSystemDomain,
+                    $chunkRootPageId,
                 );
 
                 if (null !== $errorMessage) {
@@ -744,6 +761,7 @@ class WorkflowProcessingService implements SingletonInterface
             $backgroundTaskRepository,
             $this->buildPageTranslationGlossaryParameters($payload, $sourceLanguageUid, $targetLanguageUid, $chunkRootPageId, $withGlossary),
             $requestSystemDomain,
+            $chunkRootPageId,
         );
 
         if (null !== $errorMessage) {
@@ -823,6 +841,7 @@ class WorkflowProcessingService implements SingletonInterface
                         $this->backgroundTaskRepository,
                         [],
                         $requestSystemDomain,
+                        $this->byomModelService->scopePageOf('sys_file_reference', (int) $sysFileReferenceUid),
                     );
 
                     if (null !== $errorMessage) {
@@ -1136,7 +1155,7 @@ class WorkflowProcessingService implements SingletonInterface
             if (!$this->backendUserService->canEditFileReferenceMetadata($fileRefData['uid_local'])) {
                 continue;
             }
-            if (!in_array($fileRefData['fileMimeType'] ?? '', MetadataService::SUPPORTED_IMAGE_MIME_TYPES, true)) {
+            if (!$this->imageMimeTypeService->isSupported((string) ($fileRefData['fileMimeType'] ?? ''))) {
                 continue;
             }
             $fileReferences[$fileRefData['uid']] = $fileRefData['uid_local'];
@@ -1182,6 +1201,7 @@ class WorkflowProcessingService implements SingletonInterface
             $this->backgroundTaskRepository,
             [],
             $requestSystemDomain,
+            $pageId,
         );
 
         if (null !== $errorMessage) {
@@ -1271,7 +1291,7 @@ class WorkflowProcessingService implements SingletonInterface
 
         $workflowDataFiles = [];
         foreach ($files as $file) {
-            if (!in_array($file->getMimeType(), MetadataService::SUPPORTED_IMAGE_MIME_TYPES, true)) {
+            if (!$this->imageMimeTypeService->isSupported($file->getMimeType())) {
                 continue;
             }
             $fileUid = $file->getUid();
@@ -1606,6 +1626,7 @@ class WorkflowProcessingService implements SingletonInterface
         BackgroundTaskRepository $backgroundTaskRepository,
         array $extraParams = [],
         ?string $requestSystemDomain = null,
+        int $pageId = 0,
     ): ?string {
         if (0 === count($payload)) {
             return null;
@@ -1624,6 +1645,7 @@ class WorkflowProcessingService implements SingletonInterface
             $backgroundTaskRepository,
             $extraParams,
             $requestSystemDomain,
+            $pageId,
         );
 
         if (null !== $errorMessage) {

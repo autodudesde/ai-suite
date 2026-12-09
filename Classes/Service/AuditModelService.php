@@ -53,7 +53,7 @@ class AuditModelService
 
         $libraries = $this->libraryService->prepareLibraries(array_values(array_filter(
             $textGenerationLibraries,
-            static fn (mixed $library): bool => \is_array($library) && !LibraryService::isVisionLibrary($library)
+            static fn (mixed $library): bool => \is_array($library) && LibraryService::isAuditLibrary($library)
         )));
         $model = '';
         foreach ($libraries as $library) {

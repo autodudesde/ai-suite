@@ -35,7 +35,7 @@ class SendRequestService
 
     private const SERVER_TIMEOUT = 180;
 
-    private const ERROR_TYPES_WITH_SERVER_DETAIL = ['invalidRequest', 'securityUpdateRequired'];
+    private const ERROR_TYPES_WITH_SERVER_DETAIL = ['invalidRequest', 'securityUpdateRequired', 'byomUnavailable', 'aiModelInstanceNotFound', 'requestStatusMessageNotFound'];
 
     /**
      * @var array<string, string>
@@ -51,6 +51,14 @@ class SendRequestService
         'invalidRequest' => 'aiSuite.error.server.invalidRequest',
         'requestRateLimited' => 'aiSuite.error.server.requestRateLimited',
         'gdprModelBlocked' => 'aiSuite.error.server.gdprModelBlocked',
+        'byomUnavailable' => 'aiSuite.error.server.byomUnavailable',
+        'aiModelInstanceNotFound' => 'aiSuite.error.server.aiModelInstanceNotFound',
+        'apiRouteNotFound' => 'aiSuite.error.server.apiRouteNotFound',
+        'chatRequestMalformed' => 'aiSuite.error.server.chatRequestMalformed',
+        'chatUnavailableForPlan' => 'aiSuite.error.server.chatUnavailableForPlan',
+        'modelApi' => 'aiSuite.error.server.modelApi',
+        'providerKeysUnreadable' => 'aiSuite.error.server.providerKeysUnreadable',
+        'requestStatusMessageNotFound' => 'aiSuite.error.server.requestStatusMessageNotFound',
         'modelNotAvailable' => 'aiSuite.error.server.modelNotAvailable',
         'keyIsFreddi' => 'aiSuite.error.server.keyIsFreddi',
         'targetLanguageNotSupported' => 'aiSuite.error.server.targetLanguageNotSupported',
@@ -81,6 +89,7 @@ class SendRequestService
         protected readonly ProvenanceCaptureService $provenanceCapture,
         protected readonly BackendUserService $backendUserService,
         protected readonly SecurityAdvisoryStore $securityAdvisoryStore,
+        protected readonly ByomModelService $byomModelService,
     ) {
         $this->extConf = $this->settingsFactory->mergeExtConfAndUserGroupSettings();
     }
@@ -163,7 +172,7 @@ class SendRequestService
     /**
      * @param list<string> $keyModelTypes
      */
-    public function sendLibrariesRequest(string $libraryTypes, string $targetEndpoint, array $keyModelTypes): ClientAnswer
+    public function sendLibrariesRequest(string $libraryTypes, string $targetEndpoint, array $keyModelTypes, ?int $pageId = 0): ClientAnswer
     {
         $librariesAnswer = $this->sendRequest(
             new ServerRequest(
@@ -199,14 +208,14 @@ class SendRequestService
             return $this->buildErrorAnswer($message, $errorType);
         }
 
-        return $librariesAnswer;
+        return $this->withByomLibraries($librariesAnswer, $libraryTypes, $targetEndpoint, $pageId);
     }
 
     /**
      * @param array<string, mixed>  $additionalData
      * @param array<string, string> $models
      */
-    public function sendDataRequest(string $targetEndpoint, array $additionalData = [], string $prompt = '', string $langIsoCode = '', array $models = [], ?string $requestSystemDomain = null, string $configuredModelSetting = ''): ClientAnswer
+    public function sendDataRequest(string $targetEndpoint, array $additionalData = [], string $prompt = '', string $langIsoCode = '', array $models = [], ?string $requestSystemDomain = null, string $configuredModelSetting = '', int $pageId = 0): ClientAnswer
     {
         $refusedModels = $this->refusedModels($models, $configuredModelSetting);
         if ([] !== $refusedModels) {
@@ -214,8 +223,16 @@ class SendRequestService
 
             return $this->buildErrorAnswer($this->localizationService->translate('aiSuite.error.modelNotAllowed', [implode(', ', $refusedModels)]));
         }
+        $outOfScope = $this->byomModelService->outOfScope($models, $pageId);
+        if ([] !== $outOfScope) {
+            $this->logger->warning('Refused a request with own models outside the site of the page', ['models' => $outOfScope, 'pageId' => $pageId]);
+
+            return $this->buildErrorAnswer($this->localizationService->translate('aiSuite.error.byomModelOutsideSite', [implode(', ', $outOfScope)]));
+        }
         if ([] !== $models) {
-            $additionalData['keys'] = $this->modelService->fetchKeysByModel($this->extConf, $models);
+            $additionalData['keys'] = $this->modelService->fetchKeysByModel($this->extConf, $this->byomModelService->withoutByom($models))
+                + $this->byomModelService->credentials($models, $pageId);
+            $models = $this->byomModelService->toServerModels($models);
         }
         $answer = $this->sendRequest(
             new ServerRequest(
@@ -304,9 +321,25 @@ class SendRequestService
         return 'https' === strtolower((string) parse_url($url, PHP_URL_SCHEME)) && '' !== (string) parse_url($url, PHP_URL_HOST);
     }
 
-    /**
-     * @return array{ip: string, forwardIp: string}
-     */
+    private function withByomLibraries(ClientAnswer $librariesAnswer, string $libraryTypes, string $targetEndpoint, ?int $pageId = 0): ClientAnswer
+    {
+        $responseData = $librariesAnswer->getResponseData();
+        $bookings = is_array($responseData['byomBookings'] ?? null) ? $responseData['byomBookings'] : [];
+        if ([] === $bookings) {
+            return $librariesAnswer;
+        }
+        $requestedTypes = array_map('trim', explode(',', $libraryTypes));
+        foreach (['text' => 'textGenerationLibraries', 'image' => 'imageGenerationLibraries'] as $libraryType => $attribute) {
+            if (!in_array($libraryType, $requestedTypes, true)) {
+                continue;
+            }
+            $existing = is_array($responseData[$attribute] ?? null) ? $responseData[$attribute] : [];
+            $responseData[$attribute] = array_merge($existing, $this->byomModelService->libraryEntries($bookings, $libraryType, $targetEndpoint, $pageId));
+        }
+
+        return $librariesAnswer->setResponseData(['type' => $librariesAnswer->getType(), 'body' => $responseData]);
+    }
+
     /**
      * @param array<array-key, mixed> $models
      *

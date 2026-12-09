@@ -71,7 +71,8 @@ CREATE TABLE be_groups (
     deeplApiMode tinyint(3) DEFAULT '0' NOT NULL,
     midjourneyApiKey text,
     midjourneyId text,
-    mediaStorageFolder text
+    mediaStorageFolder text,
+    tx_aisuite_onboarding_key varchar(64) DEFAULT '' NOT NULL
 );
 
 CREATE TABLE tx_aisuite_domain_model_glossar (
@@ -117,4 +118,14 @@ CREATE TABLE tx_aisuite_domain_model_provenance (
     KEY record (tablename, record_uid),
     KEY overview (workspace, feature, mode),
     KEY sorting (crdate)
+);
+
+CREATE TABLE tx_aisuite_domain_model_byom_model (
+    title varchar(80) DEFAULT '' NOT NULL,
+    icon_file int(11) unsigned DEFAULT '0' NOT NULL,
+    booking int(11) unsigned DEFAULT '0' NOT NULL,
+    purpose varchar(10) DEFAULT 'text' NOT NULL,
+    api_model varchar(200) DEFAULT '' NOT NULL,
+    api_key varchar(1024) DEFAULT '' NOT NULL,
+    api_version varchar(30) DEFAULT '' NOT NULL,
 );

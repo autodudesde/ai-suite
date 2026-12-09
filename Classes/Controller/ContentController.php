@@ -133,7 +133,7 @@ class ContentController extends AbstractBackendController
         $params = $request->getQueryParams();
         $table = array_key_first($params['edit']);
         $this->assertGenerationAllowed((string) $table);
-        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::CONTENT, 'createContentElement', ['text', 'image']);
+        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::CONTENT, 'createContentElement', ['text', 'image'], (int) ($params['defVals'][$table]['pid'] ?? $params['pid'] ?? 0));
         if ('Error' === $librariesAnswer->getType()) {
             throw new AiSuiteException(
                 'Content/CreateContent',
@@ -305,7 +305,8 @@ class ContentController extends AbstractBackendController
             ],
             $parsedBody['initialPrompt'],
             strtoupper($langIsoCode),
-            $models
+            $models,
+            pageId: (int) $content['pid'],
         );
         if ('Error' === $answer->getType()) {
             throw new AiSuiteException('Content/RequestContent', '', 'aiSuite.module.errorValidContentElementResponse.title', $answer->getResponseData()['message']);
@@ -414,7 +415,8 @@ class ContentController extends AbstractBackendController
     public function ckeditorLibrariesAction(ServerRequestInterface $request): ResponseInterface
     {
         $response = new Response();
-        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::RTE_CONTENT, 'editContent', ['text']);
+        $pageId = ((array) $request->getParsedBody())['pageId'] ?? 0;
+        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::RTE_CONTENT, 'editContent', ['text'], (int) $pageId);
 
         if ('Error' === $librariesAnswer->getType()) {
             $response->getBody()->write(
@@ -428,7 +430,6 @@ class ContentController extends AbstractBackendController
 
             return $response;
         }
-        $pageId = ((array) $request->getParsedBody())['pageId'] ?? 0;
         $response->getBody()->write(
             (string) json_encode(
                 [
@@ -449,7 +450,8 @@ class ContentController extends AbstractBackendController
     public function ckeditorEasyLanguageLibrariesAction(ServerRequestInterface $request): ResponseInterface
     {
         $response = new Response();
-        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::RTE_CONTENT, 'editContent', ['text']);
+        $pageId = ((array) $request->getParsedBody())['pageId'] ?? 0;
+        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::RTE_CONTENT, 'editContent', ['text'], (int) $pageId);
 
         if ('Error' === $librariesAnswer->getType()) {
             $response->getBody()->write(
@@ -513,6 +515,7 @@ class ContentController extends AbstractBackendController
                 'text' => $textModel,
             ],
             configuredModelSetting: 'easy-language' === ($parsedBody['type'] ?? '') ? 'easyLanguageLibrary' : '',
+            pageId: (int) $pageUid,
         );
         if ('Error' === $answer->getType()) {
             return $this->logError($answer->getResponseData()['message'], $response, 503);
