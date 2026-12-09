@@ -10,6 +10,7 @@ use AutoDudes\AiSuite\Controller\BackgroundTaskController;
 use AutoDudes\AiSuite\Controller\CliOverviewController;
 use AutoDudes\AiSuite\Controller\FilelistController;
 use AutoDudes\AiSuite\Controller\GlobalInstructionController;
+use AutoDudes\AiSuite\Controller\OnboardingController;
 use AutoDudes\AiSuite\Controller\PagesController;
 use AutoDudes\AiSuite\Controller\PromptTemplateController;
 use AutoDudes\AiSuite\Controller\ProvenanceOverviewController;
@@ -66,6 +67,11 @@ return [
                 'path' => '/agencies',
                 'target' => AgencyController::class.'::handleRequest',
                 'aiSuitePermission' => ['enable_agency'],
+            ],
+            'onboarding' => [
+                'path' => '/onboarding',
+                'target' => OnboardingController::class.'::handleRequest',
+                'aiSuitePermission' => [],
             ],
             'settings' => [
                 'path' => '/settings',

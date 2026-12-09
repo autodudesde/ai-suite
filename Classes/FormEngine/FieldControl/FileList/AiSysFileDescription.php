@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace AutoDudes\AiSuite\FormEngine\FieldControl\FileList;
 
 use AutoDudes\AiSuite\Service\BackendUserService;
+use AutoDudes\AiSuite\Service\ImageMimeTypeService;
 use AutoDudes\AiSuite\Service\LocalizationService;
-use AutoDudes\AiSuite\Service\MetadataService;
 use AutoDudes\AiSuite\Service\WorkflowViewService;
 use TYPO3\CMS\Backend\Form\AbstractNode;
 use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
@@ -26,7 +26,7 @@ class AiSysFileDescription extends AbstractNode
 
         $fileUid = (int) $this->data['databaseRow']['file'][0];
         $file = GeneralUtility::makeInstance(ResourceFactory::class)->getFileObject($fileUid);
-        if (!in_array($file->getMimeType(), MetadataService::SUPPORTED_IMAGE_MIME_TYPES, true)) {
+        if (!GeneralUtility::makeInstance(ImageMimeTypeService::class)->isSupported($file->getMimeType())) {
             return [];
         }
         $workflowViewService = GeneralUtility::makeInstance(WorkflowViewService::class);

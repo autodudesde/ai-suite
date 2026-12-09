@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AutoDudes\AiSuite\EventListener;
 
 use AutoDudes\AiSuite\Service\BackendUserService;
+use AutoDudes\AiSuite\Service\ImageMimeTypeService;
 use AutoDudes\AiSuite\Service\MetadataService;
 use AutoDudes\AiSuite\Service\WorkflowProcessingService;
 use TYPO3\CMS\Core\Attribute\AsEventListener;
@@ -24,6 +25,7 @@ class AfterFileAddedEventListener
         private readonly BackendUserService $backendUserService,
         private readonly ExtensionConfiguration $extensionConfiguration,
         private readonly WorkflowProcessingService $workflowProcessingService,
+        private readonly ImageMimeTypeService $imageMimeTypeService,
     ) {}
 
     /**
@@ -34,7 +36,7 @@ class AfterFileAddedEventListener
     {
         $file = $event->getFile();
 
-        if (!in_array($file->getMimeType(), MetadataService::SUPPORTED_IMAGE_MIME_TYPES, true)) {
+        if (!$this->imageMimeTypeService->isSupported($file->getMimeType())) {
             return;
         }
 

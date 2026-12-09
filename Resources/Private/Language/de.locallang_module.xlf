@@ -2589,6 +2589,10 @@
                 <source>- Let editors choose per run -</source>
                 <target>- Redakteure wählen je Lauf -</target>
             </trans-unit>
+            <trans-unit id="aiSuite.module.settings.model.unavailable">
+                <source>%s (not available)</source>
+                <target>%s (nicht verfügbar)</target>
+            </trans-unit>
             <trans-unit id="aiSuite.module.audit.gap.noDomainData" approved="yes">
                 <source>No ranking data exists for this domain yet - it may be new or not indexed. The content gap analysis needs existing rankings; start with the SEO audit and indexable content.</source>
                 <target>Für diese Domain gibt es noch keine Ranking-Daten, sie ist vermutlich neu oder nicht indexiert. Die Content-Gap-Analyse braucht vorhandene Rankings; starte mit dem SEO-Audit und indexierbaren Inhalten.</target>
@@ -2920,6 +2924,834 @@
             <trans-unit id="aiSuite.provenance.overview.recordGone" approved="yes">
                 <source>record deleted</source>
                 <target>Datensatz gelöscht</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.header">
+                <source>Set up the AI Suite</source>
+                <target>AI Suite einrichten</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.adminOnly">
+                <source>Only administrators can set up the AI Suite.</source>
+                <target>Nur Administratoren können die AI Suite einrichten.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.stepper">
+                <source>Setup steps</source>
+                <target>Schritte der Einrichtung</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.back">
+                <source>Back</source>
+                <target>Zurück</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.skip">
+                <source>Skip this step</source>
+                <target>Schritt überspringen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.saveAndContinue">
+                <source>Save and continue</source>
+                <target>Speichern und weiter</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.saveAndFinish">
+                <source>Save and finish</source>
+                <target>Speichern und abschließen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.advanced">
+                <source>Advanced</source>
+                <target>Erweitert</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.selectAll">
+                <source>Select all</source>
+                <target>Alle auswählen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.selectNone">
+                <source>Select none</source>
+                <target>Keine auswählen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.recommended">
+                <source>Recommended</source>
+                <target>Empfohlen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.intro.title">
+                <source>Welcome to the AI Suite</source>
+                <target>Willkommen bei der AI Suite</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.intro.lead">
+                <source>A few questions and the AI Suite is ready for your users. You decide how content is processed, what runs automatically and who may use which features.</source>
+                <target>Ein paar Fragen, dann ist die AI Suite bereit für deine Benutzer. Du legst fest, wie Inhalte verarbeitet werden, was automatisch passiert und wer welche Funktionen nutzen darf.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.intro.hint">
+                <source>Each step is saved as soon as you continue. You can stop at any time and pick up where you left off; opening the setup again shows your current settings.</source>
+                <target>Jeder Schritt wird gespeichert, sobald du weitergehst. Du kannst jederzeit aufhören und später weitermachen; beim erneuten Öffnen siehst du deine aktuellen Einstellungen.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.intro.start">
+                <source>Start setup</source>
+                <target>Einrichtung starten</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.done.title">
+                <source>The AI Suite is set up</source>
+                <target>Die AI Suite ist eingerichtet</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.done.lead">
+                <source>This is what is set now. You can change any step at any time.</source>
+                <target>Das ist jetzt eingestellt. Jeden Schritt kannst du jederzeit ändern.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.done.change">
+                <source>Change</source>
+                <target>Ändern</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.done.next">
+                <source>What next?</source>
+                <target>Wie geht es weiter?</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.done.try">
+                <source>Try the features</source>
+                <target>Funktionen ausprobieren</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.done.try.description">
+                <source>The dashboard leads you to metadata, translation, content and the other areas.</source>
+                <target>Das Dashboard führt dich zu Metadaten, Übersetzung, Inhalten und den anderen Bereichen.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.done.settings">
+                <source>All settings</source>
+                <target>Alle Einstellungen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.done.settings.description">
+                <source>Everything the setup does not ask for, such as prompts, glossaries and directory protection.</source>
+                <target>Alles, wonach die Einrichtung nicht fragt, etwa Prompts, Glossare und Verzeichnisschutz.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.card.title">
+                <source>Setup</source>
+                <target>Einrichtung</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.card.start">
+                <source>Start or continue setup</source>
+                <target>Einrichtung starten oder fortsetzen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.card.progress">
+                <source>%s of %s setup steps done.</source>
+                <target>%s von %s Schritten der Einrichtung erledigt.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.card.continue">
+                <source>Continue setup</source>
+                <target>Einrichtung fortsetzen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.card.done">
+                <source>The AI Suite is set up. You can open the setup again at any time; it shows your current settings.</source>
+                <target>Die AI Suite ist eingerichtet. Du kannst die Einrichtung jederzeit erneut öffnen, sie zeigt deine aktuellen Einstellungen.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.card.reopen">
+                <source>Open setup again</source>
+                <target>Einrichtung erneut öffnen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.error.invalidOption">
+                <source>A selected value is not available.</source>
+                <target>Ein gewählter Wert ist nicht verfügbar.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.error.groupMissing">
+                <source>Create a user group first.</source>
+                <target>Leg zuerst eine Benutzergruppe an.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.error.saveFailed">
+                <source>The step could not be saved. Details are in the log.</source>
+                <target>Der Schritt konnte nicht gespeichert werden. Details stehen im Log.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.label">
+                <source>Connect</source>
+                <target>Verbinden</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.title">
+                <source>Connect TYPO3 with the AI Suite Server</source>
+                <target>TYPO3 mit dem AI Suite Server verbinden</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.description">
+                <source>Every AI request runs through the AI Suite Server, and your AI Suite API key identifies your installation there. You find the key in your customer account on autodudes.de. When you continue, the connection is tested.</source>
+                <target>Jede KI-Anfrage läuft über den AI Suite Server, dein AI Suite-API-Key weist deine Installation dort aus. Den Key findest du in deinem Kundenkonto auf autodudes.de. Beim Weitergehen wird die Verbindung getestet.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.question.key">
+                <source>AI Suite API key</source>
+                <target>AI Suite-API-Key</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.question.key.description">
+                <source>Paste the key from your customer account.</source>
+                <target>Füg den Key aus deinem Kundenkonto ein.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.question.key.stored">
+                <source>Only enter a key here if you want to replace the stored one.</source>
+                <target>Trag hier nur dann einen Key ein, wenn du den hinterlegten ersetzen willst.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.question.server">
+                <source>Server address</source>
+                <target>Server-Adresse</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.question.server.description">
+                <source>Only change it if AutoDudes gives you a different address. It has to start with https://.</source>
+                <target>Nur ändern, wenn AutoDudes dir eine andere Adresse nennt. Sie muss mit https:// beginnen.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.status.ok">
+                <source>Connected</source>
+                <target>Verbunden</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.status.failed">
+                <source>The AI Suite Server did not accept the connection: %s. Check the key and continue again.</source>
+                <target>Der AI Suite Server hat die Verbindung nicht angenommen: %s. Prüf den Key und geh noch einmal weiter.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.error.keyMissing">
+                <source>Enter your AI Suite API key.</source>
+                <target>Trag deinen AI Suite-API-Key ein.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.summary.connected">
+                <source>Connected with %s</source>
+                <target>Verbunden mit %s</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.apiKey.summary.missing">
+                <source>Not connected yet</source>
+                <target>Noch nicht verbunden</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.privacy.label">
+                <source>Data protection</source>
+                <target>Datenschutz</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.privacy.title">
+                <source>Where may your content be processed?</source>
+                <target>Wo dürfen deine Inhalte verarbeitet werden?</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.privacy.description">
+                <source>Every feature sends the content it works on to an AI model. Decide which providers may receive it.</source>
+                <target>Jede Funktion schickt die Inhalte, mit denen sie arbeitet, an ein KI-Modell. Leg fest, welche Anbieter sie bekommen dürfen.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.privacy.question.region">
+                <source>Processing of your content</source>
+                <target>Verarbeitung deiner Inhalte</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.privacy.option.eu">
+                <source>Only within the EU</source>
+                <target>Nur in der EU</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.privacy.option.eu.description">
+                <source>Only GDPR-compliant models, such as those of Mittwald or IONOS. The setup switches translation on save and Easy Language to such models.</source>
+                <target>Nur DSGVO-konforme Modelle, etwa von Mittwald oder IONOS. Die Einrichtung stellt die Übersetzung beim Speichern und Leichte Sprache auf solche Modelle um.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.privacy.option.all">
+                <source>All models</source>
+                <target>Alle Modelle</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.privacy.option.all.description">
+                <source>Also OpenAI and Anthropic, which often deliver the best results. Content may be processed outside the EU. Which models a group may use is still up to its permissions.</source>
+                <target>Auch OpenAI und Anthropic, die oft die besten Ergebnisse liefern. Inhalte können dabei außerhalb der EU verarbeitet werden. Welche Modelle eine Gruppe nutzen darf, steuern weiterhin ihre Rechte.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.privacy.note.byom">
+                <source>Using your own AI model (Bring your own model)? You connect it in the step "Own models"; whether it counts as GDPR-compliant depends on the connected endpoint.</source>
+                <target>Du nutzt ein eigenes KI-Modell (Bring your own model)? Das bindest du im Schritt „Eigene Modelle“ an; ob es als DSGVO-konform gilt, hängt am verbundenen Endpunkt.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.privacy.summary.eu">
+                <source>Content is processed only within the EU</source>
+                <target>Inhalte werden nur in der EU verarbeitet</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.privacy.summary.all">
+                <source>All models allowed, also outside the EU</source>
+                <target>Alle Modelle erlaubt, auch außerhalb der EU</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.label">
+                <source>Automation</source>
+                <target>Automatisierung</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.title">
+                <source>What should happen automatically?</source>
+                <target>Was soll automatisch passieren?</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.description">
+                <source>These features run without anyone starting them. Everything stays off that you do not switch on.</source>
+                <target>Diese Funktionen laufen, ohne dass jemand sie startet. Was du nicht einschaltest, bleibt aus.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.section.translation">
+                <source>Translation</source>
+                <target>Übersetzung</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.section.upload">
+                <source>Images on upload</source>
+                <target>Bilder beim Hochladen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.section.transparency">
+                <source>Transparency (EU AI Act)</source>
+                <target>Transparenz (EU AI Act)</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.question.translate">
+                <source>Translate content automatically</source>
+                <target>Inhalte automatisch übersetzen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.question.translate.description">
+                <source>When content is saved in the default language, the AI Suite updates its translations.</source>
+                <target>Wird ein Inhalt in der Standardsprache gespeichert, aktualisiert die AI Suite seine Übersetzungen.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.question.mode">
+                <source>When is it translated?</source>
+                <target>Wann wird übersetzt?</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.option.pageModule">
+                <source>When the page is opened</source>
+                <target>Beim Öffnen der Seite</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.option.pageModule.description">
+                <source>Translations are updated when someone opens the page in the page module. Saving stays fast.</source>
+                <target>Die Übersetzungen werden aktualisiert, sobald jemand die Seite im Seitenmodul öffnet. Speichern bleibt schnell.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.option.direct">
+                <source>Right on saving</source>
+                <target>Direkt beim Speichern</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.option.direct.description">
+                <source>Translations are ready at once, but saving takes longer.</source>
+                <target>Die Übersetzungen sind sofort da, dafür dauert das Speichern länger.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.option.cli">
+                <source>In the background</source>
+                <target>Im Hintergrund</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.option.cli.description">
+                <source>A scheduler task translates later. Needs EXT:scheduler and a running cron job.</source>
+                <target>Ein Scheduler-Task übersetzt später. Braucht EXT:scheduler und einen laufenden Cronjob.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.question.newElementsOnly">
+                <source>Only translate new content</source>
+                <target>Nur neue Inhalte übersetzen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.question.newElementsOnly.description">
+                <source>Only content you create is translated. Later changes stay in the default language, so translations you corrected by hand are kept.</source>
+                <target>Übersetzt wird nur, was du neu anlegst. Spätere Änderungen bleiben in der Standardsprache, von Hand korrigierte Übersetzungen bleiben also erhalten.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.question.alternative">
+                <source>Write alternative texts for uploaded images</source>
+                <target>Alternativtexte für hochgeladene Bilder schreiben</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.question.alternative.description">
+                <source>By default the suggestions land in the TaskEngine for review.</source>
+                <target>Die Vorschläge landen standardmäßig zur Prüfung in der TaskEngine.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.question.imageTitle">
+                <source>Write titles for uploaded images</source>
+                <target>Titel für hochgeladene Bilder schreiben</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.question.provenance">
+                <source>Track AI-generated content</source>
+                <target>KI-generierte Inhalte nachverfolgen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.question.provenance.description">
+                <source>Records what an AI feature wrote, for the overview and the marking under the EU AI Act. Recommended.</source>
+                <target>Hält fest, was eine KI-Funktion geschrieben hat, für die Übersicht und die Kennzeichnung nach dem EU AI Act. Empfohlen.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.summary.translateOn">
+                <source>Automatic translation: on (%s)</source>
+                <target>Automatische Übersetzung: an (%s)</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.summary.newElementsOnly">
+                <source>Only new content is translated; changes are not carried into existing translations</source>
+                <target>Nur neue Inhalte werden übersetzt, Änderungen gehen nicht in bestehende Übersetzungen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.summary.translateOff">
+                <source>Automatic translation: off</source>
+                <target>Automatische Übersetzung: aus</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.summary.uploadOn">
+                <source>Image texts on upload: on</source>
+                <target>Bildtexte beim Hochladen: an</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.summary.uploadOff">
+                <source>Image texts on upload: off</source>
+                <target>Bildtexte beim Hochladen: aus</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.summary.provenanceOn">
+                <source>Tracking of AI content: on</source>
+                <target>Nachverfolgung von KI-Inhalten: an</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.automation.summary.provenanceOff">
+                <source>Tracking of AI content: off</source>
+                <target>Nachverfolgung von KI-Inhalten: aus</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.label">
+                <source>Users</source>
+                <target>Benutzer</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.title">
+                <source>What may your users do?</source>
+                <target>Was dürfen deine Benutzer?</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.description">
+                <source>Choose the backend user group, the AI Suite modules its users see and what they may do; the setup gives the group the matching AI Suite permissions.</source>
+                <target>Wähl die Backend-Benutzergruppe, die AI Suite-Module, die ihre Benutzer sehen, und was sie dürfen; die Einrichtung gibt der Gruppe die passenden AI Suite-Rechte.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.defaultTitle">
+                <source>AI Suite users</source>
+                <target>AI Suite-Benutzer</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.question.group">
+                <source>User group</source>
+                <target>Benutzergruppe</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.question.group.description">
+                <source>Choose an existing backend user group or create a new one.</source>
+                <target>Wähl eine bestehende Backend-Benutzergruppe oder leg eine neue an.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.option.newGroup">
+                <source>Create a new user group</source>
+                <target>Neue Benutzergruppe anlegen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.question.title">
+                <source>Name of the new user group</source>
+                <target>Name der neuen Benutzergruppe</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.question.title.description">
+                <source>A new user group carries only the AI Suite permissions. Add it to the groups that should work with the AI Suite.</source>
+                <target>Eine neue Benutzergruppe enthält nur die AI Suite-Rechte. Füg sie den Gruppen hinzu, die mit der AI Suite arbeiten sollen.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.question.modules">
+                <source>Which AI Suite modules may they open?</source>
+                <target>Welche AI Suite-Module dürfen sie öffnen?</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.question.modules.description">
+                <source>Without a module the users only reach the AI features inside forms and the page module.</source>
+                <target>Ohne Modul erreichen die Benutzer die KI-Funktionen nur in Formularen und im Seitenmodul.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.module.web_aisuite">
+                <source>AI Suite for pages</source>
+                <target>AI Suite für Seiten</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.module.web_aisuite.description">
+                <source>Dashboard, WorkflowManager, audits, prompt templates and the other areas.</source>
+                <target>Dashboard, WorkflowManager, Audits, Prompt-Vorlagen und die anderen Bereiche.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.module.files_aisuite">
+                <source>AI Suite for files</source>
+                <target>AI Suite für Dateien</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.module.files_aisuite.description">
+                <source>Generate and translate file metadata in bulk.</source>
+                <target>Dateimetadaten in großen Mengen erzeugen und übersetzen.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.question.preset">
+                <source>What may the user group do?</source>
+                <target>Was darf die Benutzergruppe?</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.preset.full">
+                <source>Everything</source>
+                <target>Alles</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.preset.full.description">
+                <source>Every AI Suite feature including administration (settings, agencies), all AI Suite records and every model you may use.</source>
+                <target>Jede Funktion der AI Suite einschließlich Verwaltung (Einstellungen, Agencies), alle AI Suite-Datensätze und jedes Modell, das du nutzen darfst.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.preset.custom">
+                <source>Custom</source>
+                <target>Eigene Auswahl</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.preset.custom.description">
+                <source>You pick the features, records and models yourself, by area. Everything is preselected except administration, the AI clients (MCP) and running workflows in the background.</source>
+                <target>Du wählst Funktionen, Datensätze und Modelle selbst aus, nach Bereichen geordnet. Vorbelegt ist alles außer der Verwaltung, den KI-Clients (MCP) und dem Ausführen von Workflows im Hintergrund.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.section.custom">
+                <source>Your selection, by area</source>
+                <target>Deine Auswahl, nach Bereichen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.content">
+                <source>Content</source>
+                <target>Inhalte</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.metadata">
+                <source>Metadata</source>
+                <target>Metadaten</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.translation">
+                <source>Translation</source>
+                <target>Übersetzung</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.workflows">
+                <source>Workflows and background tasks</source>
+                <target>Workflows und Hintergrundaufgaben</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.audits">
+                <source>Audits</source>
+                <target>Audits</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.prompts">
+                <source>Prompt templates and global instructions</source>
+                <target>Prompt-Vorlagen und globale Anweisungen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.transparency">
+                <source>EU labels and statistics</source>
+                <target>EU-Kennzeichnung und Statistiken</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.assistants">
+                <source>AI clients (MCP)</source>
+                <target>KI-Clients (MCP)</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.administration">
+                <source>Administration</source>
+                <target>Verwaltung</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.other">
+                <source>Other</source>
+                <target>Weitere</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_content_element_generation">
+                <source>Create content elements</source>
+                <target>Inhaltselemente erstellen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_pages_generation">
+                <source>Generate page trees</source>
+                <target>Seitenbäume erzeugen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_news_generation">
+                <source>Create news (EXT:news)</source>
+                <target>News erstellen (EXT:news)</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_image_generation">
+                <source>Generate images</source>
+                <target>Bilder erzeugen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_rte_aiplugin">
+                <source>AI assistant in the rich text editor</source>
+                <target>KI-Assistent im Rich-Text-Editor</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_rte_aieasylanguageplugin">
+                <source>Easy Language in the rich text editor</source>
+                <target>Leichte Sprache im Rich-Text-Editor</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_metadata_generation">
+                <source>Generate page and file metadata</source>
+                <target>Seiten- und Dateimetadaten erzeugen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_translation">
+                <source>Translate content</source>
+                <target>Inhalte übersetzen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_translation_whole_page">
+                <source>Translate whole pages</source>
+                <target>Ganze Seiten übersetzen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_translation_sys_file_metadata">
+                <source>Translate file metadata</source>
+                <target>Dateimetadaten übersetzen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_translation_list_wizard">
+                <source>Translate in record lists</source>
+                <target>In Datensatzlisten übersetzen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_auto_translation">
+                <source>Automatic translation on save</source>
+                <target>Automatische Übersetzung beim Speichern</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_translation_deepl_sync">
+                <source>Sync DeepL glossaries</source>
+                <target>DeepL-Glossare abgleichen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_massaction_generation">
+                <source>WorkflowManager</source>
+                <target>WorkflowManager</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_background_task_handling">
+                <source>TaskEngine</source>
+                <target>TaskEngine</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_cli_workflow_execution">
+                <source>Run workflows in the background (Scheduler)</source>
+                <target>Workflows im Hintergrund ausführen (Scheduler)</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_audit">
+                <source>Run and view audits</source>
+                <target>Audits ausführen und ansehen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_prompt_template_button">
+                <source>Manage prompt templates</source>
+                <target>Prompt-Vorlagen verwalten</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_global_instructions_button">
+                <source>Manage global instructions</source>
+                <target>Globale Anweisungen verwalten</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_provenance_overview">
+                <source>Overview of AI-generated content</source>
+                <target>Übersicht der KI-Inhalte</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_statistics">
+                <source>Statistics</source>
+                <target>Statistik</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_toolbar_stats_item">
+                <source>Credits in the toolbar</source>
+                <target>Credits in der Toolbar</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_mcp_access">
+                <source>Use the MCP server</source>
+                <target>MCP-Server nutzen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_mcp_media_upload">
+                <source>Upload media via MCP</source>
+                <target>Medien per MCP hochladen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_mcp_rendered_page_read">
+                <source>Read rendered pages via MCP</source>
+                <target>Gerenderte Seiten per MCP lesen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_global_settings">
+                <source>Change settings in the module</source>
+                <target>Einstellungen im Modul ändern</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.feature.enable_agency">
+                <source>Agencies area</source>
+                <target>Bereich Agencies</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.records">
+                <source>AI Suite records</source>
+                <target>AI Suite-Datensätze</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.records.description">
+                <source>The user group may view and edit these records, for example in the list module.</source>
+                <target>Die Benutzergruppe darf diese Datensätze sehen und bearbeiten, etwa im Listenmodul.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.models">
+                <source>Models</source>
+                <target>Modelle</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.models.description">
+                <source>Which AI models the user group may use.</source>
+                <target>Welche KI-Modelle die Benutzergruppe nutzen darf.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.category.models.eu">
+                <source>Which AI models the user group may use. Content is processed only within the EU, so models that are not GDPR-compliant cannot be selected.</source>
+                <target>Welche KI-Modelle die Benutzergruppe nutzen darf. Inhalte werden nur in der EU verarbeitet, darum sind Modelle, die nicht DSGVO-konform sind, nicht auswählbar.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.model.notGdpr">
+                <source>Not GDPR-compliant</source>
+                <target>Nicht DSGVO-konform</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.table.tx_aisuite_domain_model_custom_prompt_template">
+                <source>Prompt templates</source>
+                <target>Prompt-Vorlagen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.table.tx_aisuite_domain_model_global_instructions">
+                <source>Global instructions</source>
+                <target>Globale Anweisungen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.table.tx_aisuite_domain_model_glossar">
+                <source>Glossary entries</source>
+                <target>Glossar-Einträge</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.note.assign">
+                <source>Only the AI Suite modules and permissions of the user group are changed; everything else stays as it is. If you switch to another group, the previous one keeps its AI Suite permissions.</source>
+                <target>Geändert werden nur die AI Suite-Module und -Rechte der Benutzergruppe; alles andere bleibt, wie es ist. Wechselst du zu einer anderen Gruppe, behält die bisherige ihre AI Suite-Rechte.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.error.titleMissing">
+                <source>Enter a name for the new user group.</source>
+                <target>Trag einen Namen für die neue Benutzergruppe ein.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.summary.group">
+                <source>User group "%s" with %s modules, %s features and %s models</source>
+                <target>Benutzergruppe „%s“ mit %s Modulen, %s Funktionen und %s Modellen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.editorGroup.summary.none">
+                <source>No user group set up yet</source>
+                <target>Noch keine Benutzergruppe eingerichtet</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.status.done">
+                <source>Done</source>
+                <target>Erledigt</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.status.open">
+                <source>Open</source>
+                <target>Offen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.status.optional">
+                <source>Optional, not reviewed yet</source>
+                <target>Optional, noch nicht angesehen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.mark.done">
+                <source>Mark as done</source>
+                <target>Als erledigt markieren</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.setUp">
+                <source>Set up</source>
+                <target>Einrichten</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.close">
+                <source>Close</source>
+                <target>Schließen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.continue">
+                <source>Continue</source>
+                <target>Weiter</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.storedValue">
+                <source>Stored:</source>
+                <target>Hinterlegt:</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.done.byom">
+                <source>Your own AI models</source>
+                <target>Eigene KI-Modelle</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.done.byom.description">
+                <source>Connect an OpenAI-compatible endpoint of your own, such as OpenRouter or Azure OpenAI.</source>
+                <target>Verbinde einen eigenen OpenAI-kompatiblen Endpunkt, etwa OpenRouter oder Azure OpenAI.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.label">
+                <source>Provider keys</source>
+                <target>Provider-Keys</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.title">
+                <source>Add your own provider keys</source>
+                <target>Eigene Provider-Keys hinterlegen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.description">
+                <source>Your package uses your own contracts with the AI providers. Enter the key of every provider your users should use; the AI Suite Server calls the provider with it.</source>
+                <target>Dein Paket nutzt deine eigenen Verträge mit den KI-Anbietern. Trag den Key jedes Anbieters ein, den deine Benutzer nutzen sollen; der AI Suite Server ruft den Anbieter damit auf.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.note.keep">
+                <source>Only enter a key where you want to add or replace one. Keys set through environment variables are shown here but not written to the settings file.</source>
+                <target>Trag nur dort einen Key ein, wo du einen neuen hinterlegen oder den bisherigen ersetzen willst. Keys aus Umgebungsvariablen werden hier angezeigt, aber nicht in die Einstellungsdatei geschrieben.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.openAiApiKey">
+                <source>OpenAI</source>
+                <target>OpenAI</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.openAiApiKey.description">
+                <source>ChatGPT, Vision and GPT Image.</source>
+                <target>ChatGPT, Vision und GPT Image.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.anthropicApiKey">
+                <source>Anthropic</source>
+                <target>Anthropic</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.anthropicApiKey.description">
+                <source>Claude.</source>
+                <target>Claude.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.deeplApiKey">
+                <source>DeepL</source>
+                <target>DeepL</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.deeplApiKey.description">
+                <source>Translation and glossary sync.</source>
+                <target>Übersetzung und Glossar-Abgleich.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.googleTranslateApiKey">
+                <source>Google Translate</source>
+                <target>Google Translate</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.googleTranslateApiKey.description">
+                <source>Translation.</source>
+                <target>Übersetzung.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.mittwaldAiModelHubApiKey">
+                <source>Mittwald AI Model Hub</source>
+                <target>Mittwald AI Model Hub</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.mittwaldAiModelHubApiKey.description">
+                <source>The Mittwald models, hosted in Germany.</source>
+                <target>Die Mittwald-Modelle, gehostet in Deutschland.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.aiModelHubApiKey">
+                <source>IONOS AI Model Hub</source>
+                <target>IONOS AI Model Hub</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.aiModelHubApiKey.description">
+                <source>The IONOS models and Flux.</source>
+                <target>Die IONOS-Modelle und Flux.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.midjourneyApiKey">
+                <source>Midjourney</source>
+                <target>Midjourney</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.midjourneyApiKey.description">
+                <source>Image generation; also needs the account ID under "Advanced".</source>
+                <target>Bildgenerierung; braucht zusätzlich die Account-ID unter „Erweitert“.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.staanApiKey">
+                <source>Staan</source>
+                <target>Staan</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.staanApiKey.description">
+                <source>Web research in ChEddi.</source>
+                <target>Webrecherche in ChEddi.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.midjourneyId">
+                <source>Midjourney account ID</source>
+                <target>Midjourney-Account-ID</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.deeplApiMode">
+                <source>Use the free DeepL API</source>
+                <target>Kostenlose DeepL-API nutzen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.question.deeplApiMode.description">
+                <source>Only for a DeepL API Free key.</source>
+                <target>Nur für einen Key von DeepL API Free.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.providerKeys.summary">
+                <source>%s of %s provider keys stored</source>
+                <target>%s von %s Provider-Keys hinterlegt</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.label">
+                <source>Own models</source>
+                <target>Eigene Modelle</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.title">
+                <source>Connect your own AI model?</source>
+                <target>Eigenes KI-Modell anbinden?</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.description">
+                <source>With "Bring your own model" your users use an OpenAI-compatible endpoint of your own, such as OpenRouter, Langdock or Azure OpenAI, without spending credits. The endpoint is connected with your API key, the model is a record you add here.</source>
+                <target>Mit „Bring your own model“ nutzen deine Benutzer einen eigenen OpenAI-kompatiblen Endpunkt, etwa OpenRouter, Langdock oder Azure OpenAI, ohne Credits zu verbrauchen. Der Endpunkt wird mit deinem API-Key verbunden, das Modell ist ein Datensatz, den du hier anlegst.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.note.noBooking">
+                <source>No endpoint of your own is connected with your API key yet.</source>
+                <target>Mit deinem API-Key ist noch kein eigener Endpunkt verbunden.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.note.booking">
+                <source>Connected: %s, %s model(s) set up</source>
+                <target>Verbunden: %s, %s Modell(e) eingerichtet</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.note.bookingNotGdpr">
+                <source>Connected: %s, %s model(s) set up. Not released as GDPR-compliant, so it is not available while content may only be processed within the EU.</source>
+                <target>Verbunden: %s, %s Modell(e) eingerichtet. Nicht als DSGVO-konform freigegeben, darum nicht nutzbar, solange Inhalte nur in der EU verarbeitet werden dürfen.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.note.noGdprBooking">
+                <source>No GDPR-compliant endpoint is connected with your API key.</source>
+                <target>Mit deinem API-Key ist kein DSGVO-konformer Endpunkt verbunden.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.note.euFilter">
+                <source>Content may only be processed within the EU, so only endpoints released as GDPR-compliant are listed here. Connected endpoints without that release appear once you allow all models in the step "Data protection".</source>
+                <target>Inhalte dürfen nur in der EU verarbeitet werden, darum stehen hier nur Endpunkte, die als DSGVO-konform freigegeben sind. Verbundene Endpunkte ohne diese Freigabe erscheinen, sobald du im Schritt „Datenschutz“ alle Modelle erlaubst.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.link.book">
+                <source>Connect an endpoint</source>
+                <target>Endpunkt verbinden</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.link.book.description">
+                <source>Connect OpenRouter, Langdock, Azure OpenAI or another endpoint via autodudes.de; it then appears here.</source>
+                <target>Verbinde OpenRouter, Langdock, Azure OpenAI oder einen anderen Endpunkt über autodudes.de; er erscheint danach hier.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.link.create">
+                <source>Add a model</source>
+                <target>Modell anlegen</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.link.create.description">
+                <source>Choose the connected endpoint, enter the model name and your key at the provider.</source>
+                <target>Wähl den verbundenen Endpunkt, trag den Modellnamen und deinen Key beim Anbieter ein.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.link.edit">
+                <source>Edit "%s"</source>
+                <target>„%s“ bearbeiten</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.link.edit.description">
+                <source>Change the model name, key or endpoint.</source>
+                <target>Modellname, Key oder Endpunkt ändern.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.summary.models">
+                <source>%s own model(s) set up</source>
+                <target>%s eigene(s) Modell(e) eingerichtet</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.summary.none">
+                <source>Endpoint connected, no model set up yet</source>
+                <target>Endpunkt verbunden, noch kein Modell eingerichtet</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.module.onboarding.byom.summary.notBooked">
+                <source>No endpoint connected</source>
+                <target>Kein Endpunkt verbunden</target>
             </trans-unit>
         </body>
     </file>

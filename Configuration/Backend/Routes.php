@@ -9,6 +9,7 @@ use AutoDudes\AiSuite\Controller\BackgroundTaskController;
 use AutoDudes\AiSuite\Controller\ContentController;
 use AutoDudes\AiSuite\Controller\FilelistController;
 use AutoDudes\AiSuite\Controller\GlobalInstructionController;
+use AutoDudes\AiSuite\Controller\OnboardingController;
 use AutoDudes\AiSuite\Controller\PagesController;
 use AutoDudes\AiSuite\Controller\PromptTemplateController;
 use AutoDudes\AiSuite\Controller\ProvenanceOverviewController;
@@ -222,6 +223,20 @@ return [
         'target' => SettingsController::class.'::handleRequest',
         'inheritAccessFromModule' => 'web_aisuite',
         'aiSuitePermission' => ['enable_global_settings'],
+    ],
+    'ai_suite_onboarding_save' => [
+        'path' => '/aisuite/onboarding/save',
+        'methods' => ['POST'],
+        'target' => OnboardingController::class.'::handleRequest',
+        'inheritAccessFromModule' => 'web_aisuite',
+        'aiSuitePermission' => [],
+    ],
+    'ai_suite_onboarding_mark' => [
+        'path' => '/aisuite/onboarding/mark',
+        'methods' => ['POST'],
+        'target' => OnboardingController::class.'::handleRequest',
+        'inheritAccessFromModule' => 'web_aisuite',
+        'aiSuitePermission' => [],
     ],
     'ai_suite_settings_save' => [
         'path' => '/aisuite/settings/save',

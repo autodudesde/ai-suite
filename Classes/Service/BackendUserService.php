@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace AutoDudes\AiSuite\Service;
 
 use AutoDudes\AiSuite\Domain\Repository\PagesRepository;
+use AutoDudes\AiSuite\Utility\ByomIdentifierUtility;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Backend\Tree\Repository\PageTreeRepository;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
@@ -50,7 +51,7 @@ class BackendUserService implements SingletonInterface
         }
 
         try {
-            return $backendUser->check('custom_options', $permissionsKey);
+            return $backendUser->check('custom_options', self::byomPermissionKey($permissionsKey));
         } catch (\Exception $e) {
             $this->logger->warning('Permission check failed', [
                 'permissionsKey' => $permissionsKey,
@@ -385,6 +386,16 @@ class BackendUserService implements SingletonInterface
     public function getBackendUser(): ?BackendUserAuthentication
     {
         return $GLOBALS['BE_USER'] ?? null;
+    }
+
+    private static function byomPermissionKey(string $permissionsKey): string
+    {
+        $separator = strpos($permissionsKey, ':');
+        if (false === $separator) {
+            return $permissionsKey;
+        }
+
+        return substr($permissionsKey, 0, $separator + 1).ByomIdentifierUtility::permissionIdentifier(substr($permissionsKey, $separator + 1));
     }
 
     private function canEditFile(int $fileUid, string $tablesModifyKey, string $fileAction): bool

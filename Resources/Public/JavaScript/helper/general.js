@@ -3,6 +3,23 @@ class General {
         return element !== null && element !== undefined;
     }
 
+    replaceSelectOptions(select, options, chosenValue, requestedValue) {
+        const currentValue = select.value;
+        select.innerHTML = '';
+        Object.entries(options).forEach(([identifier, label]) => {
+            const option = document.createElement('option');
+            option.value = identifier;
+            option.textContent = label;
+            select.appendChild(option);
+        });
+        const isOffered = (value) => Object.prototype.hasOwnProperty.call(options, value);
+        if (currentValue !== requestedValue && isOffered(currentValue)) {
+            select.value = currentValue;
+        } else if (isOffered(chosenValue)) {
+            select.value = chosenValue;
+        }
+    }
+
     sanitizeFileName(fileName) {
         fileName = fileName.toLowerCase();
 

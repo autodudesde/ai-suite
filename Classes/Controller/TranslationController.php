@@ -17,6 +17,7 @@ namespace AutoDudes\AiSuite\Controller;
 use AutoDudes\AiSuite\Controller\Trait\AjaxResponseTrait;
 use AutoDudes\AiSuite\Enumeration\GenerationLibraryEnumeration;
 use AutoDudes\AiSuite\Service\AiSuiteContext;
+use AutoDudes\AiSuite\Service\ByomIconService;
 use AutoDudes\AiSuite\Service\MetadataService;
 use AutoDudes\AiSuite\Service\SendRequestService;
 use AutoDudes\AiSuite\Service\TranslationService;
@@ -31,6 +32,7 @@ use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\EventDispatcher\EventDispatcher;
 use TYPO3\CMS\Core\Http\Response;
+use TYPO3\CMS\Core\Imaging\IconRegistry;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -53,6 +55,7 @@ class TranslationController extends AbstractBackendController
         protected readonly UuidService $uuidService,
         protected readonly MetadataService $metadataService,
         protected readonly LoggerInterface $logger,
+        protected readonly IconRegistry $iconRegistry,
     ) {
         parent::__construct(
             $moduleTemplateFactory,
@@ -69,7 +72,7 @@ class TranslationController extends AbstractBackendController
     public function librariesAction(ServerRequestInterface $request): ResponseInterface
     {
         $response = new Response();
-        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::TRANSLATE, 'translate', ['text']);
+        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::TRANSLATE, 'translate', ['text'], (int) (((array) $request->getParsedBody())['pageId'] ?? 0));
 
         if ('Error' === $librariesAnswer->getType()) {
             $response->getBody()->write(
@@ -89,7 +92,10 @@ class TranslationController extends AbstractBackendController
                 [
                     'success' => true,
                     'output' => [
-                        'libraries' => $this->aiSuiteContext->libraryService->prepareLibraries($librariesAnswer->getResponseData()['textGenerationLibraries']),
+                        'libraries' => array_map(
+                            fn (array $library): array => empty($library['byom']) ? $library : $library + ['icon' => ByomIconService::iconIdentifier((string) $library['model_identifier'], $this->iconRegistry)],
+                            $this->aiSuiteContext->libraryService->prepareLibraries($librariesAnswer->getResponseData()['textGenerationLibraries']),
+                        ),
                         'paidRequestsAvailable' => $librariesAnswer->getResponseData()['paidRequestsAvailable'],
                         'uuid' => $this->uuidService->generateUuid(),
                     ],
@@ -137,7 +143,8 @@ class TranslationController extends AbstractBackendController
             $librariesAnswer = $this->requestService->sendLibrariesRequest(
                 GenerationLibraryEnumeration::TRANSLATE,
                 'translate',
-                ['text']
+                ['text'],
+                $pageId,
             );
 
             if ('Error' === $librariesAnswer->getType()) {

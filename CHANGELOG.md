@@ -11,6 +11,54 @@ Security fixes are listed under **Security** and published as
 This file lists the releases of every maintained major: 14.x for TYPO3 14, 13.x for TYPO3 13 and
 12.x for TYPO3 12. It is the same file on every major, newest version first.
 
+## [14.10.0] - 2026-12-09
+
+### Added
+
+- Prepared "Bring your own model": administrators can register their own models (e.g. OpenRouter, BusinessGPT) as records, which then appear in every model selection, including the localization dialog and the settings that fix a model for a feature. API keys are stored encrypted.
+- Added a step-by-step setup wizard for administrators.
+- Added the setting `autoTranslateNewElementsOnly`: translation on save can now be limited to newly created content elements.
+- Added the events `ModifySupportedImageMimeTypesEvent` and `BeforeImageSubmissionEvent`, allowing projects to extend the image formats supported by metadata generation (e.g. AVIF) and to convert images before they are sent.
+
+### Changed
+
+- Changing the AI Suite Server URL, the GDPR mode or an API key now requires re-entering the password (sudo mode).
+- Optimized the dashboard: the server is asked only once per page load, and the setup card is hidden until the database schema is up to date.
+
+### Fixed
+
+- Fixed translations containing a bare carriage return appearing as a single line in the frontend (fixes #46).
+- Fixed workflow forms losing the selected language when reloading their options, and the workflow list preselecting a different language than it was built for.
+- Fixed a "405" error when reloading the page after running an audit.
+- Fixed own models of a site missing from the image generation wizard and the Easy Language plugin.
+
+### Upgrade notes
+
+- Please clear all caches after updating and compare database.
+
+## [14.9.0] - 2026-11-27
+
+### Added
+
+- Added a filter for untranslated pages to the page translation workflow
+- Added security advisories: admins see a matching advisory for the installed versions in the Reports module and in the system information menu of the toolbar
+- Added a security policy, the CRA user information and secure configuration notes to the documentation, plus support and author details in composer.json
+
+### Changed
+
+- Only administrators can change the AI Suite Server, the GDPR mode and the API keys in the global settings
+- Bundled JavaScript libraries (Chart.js, Sortable) are now built from a lock file and audited for known vulnerabilities
+
+### Fixed
+
+- Fixed alignment of the page translation result columns and wrapping of long card titles
+- Fixed the deletion date being pushed out of view by long task names in the TaskEngine
+- Fixed layout and dark mode of the CKEditor AI panel
+
+### Upgrade notes
+
+- Please clear all caches after updating and compare database.
+
 ## [14.8.0] - 2026-11-15
 
 ### Added
@@ -264,6 +312,54 @@ This file lists the releases of every maintained major: 14.x for TYPO3 14, 13.x 
 ### Changed
 
 - TYPO3 v14 compatibility
+
+## [13.22.0] - 2026-12-09
+
+### Added
+
+- Prepared "Bring your own model": administrators can register their own models (e.g. OpenRouter, BusinessGPT) as records, which then appear in every model selection, including the localization dialog and the settings that fix a model for a feature. API keys are stored encrypted.
+- Added a step-by-step setup wizard for administrators.
+- Added the setting `autoTranslateNewElementsOnly`: translation on save can now be limited to newly created content elements.
+- Added the events `ModifySupportedImageMimeTypesEvent` and `BeforeImageSubmissionEvent`, allowing projects to extend the image formats supported by metadata generation (e.g. AVIF) and to convert images before they are sent.
+
+### Changed
+
+- Changing the AI Suite Server URL, the GDPR mode or an API key now requires re-entering the password (sudo mode).
+- Optimized the dashboard: the server is asked only once per page load, and the setup card is hidden until the database schema is up to date.
+
+### Fixed
+
+- Fixed translations containing a bare carriage return appearing as a single line in the frontend (fixes #46).
+- Fixed workflow forms losing the selected language when reloading their options, and the workflow list preselecting a different language than it was built for.
+- Fixed a "405" error when reloading the page after running an audit.
+- Fixed own models of a site missing from the image generation wizard and the Easy Language plugin.
+
+### Upgrade notes
+
+- Please clear all caches after updating and compare database.
+
+## [13.21.0] - 2026-11-27
+
+### Added
+
+- Added a filter for untranslated pages to the page translation workflow
+- Added security advisories: admins see a matching advisory for the installed versions in the Reports module and in the system information menu of the toolbar
+- Added a security policy, the CRA user information and secure configuration notes to the documentation, plus support and author details in composer.json
+
+### Changed
+
+- Only administrators can change the AI Suite Server, the GDPR mode and the API keys in the global settings
+- Bundled JavaScript libraries (Chart.js, Sortable) are now built from a lock file and audited for known vulnerabilities
+
+### Fixed
+
+- Fixed alignment of the page translation result columns and wrapping of long card titles
+- Fixed the deletion date being pushed out of view by long task names in the TaskEngine
+- Fixed layout and dark mode of the CKEditor AI panel
+
+### Upgrade notes
+
+- Please clear all caches after updating and compare database.
 
 ## [13.20.0] - 2026-11-15
 
@@ -795,6 +891,54 @@ No release notes were published for this version.
 
 - TYPO3 v13 compatibility
 - Permission Handling via backend user groups
+
+## [12.28.0] - 2026-12-09
+
+### Added
+
+- Prepared "Bring your own model": administrators can register their own models (e.g. OpenRouter, BusinessGPT) as records, which then appear in every model selection, including the localization dialog and the settings that fix a model for a feature. API keys are stored encrypted.
+- Added a step-by-step setup wizard for administrators.
+- Added the setting `autoTranslateNewElementsOnly`: translation on save can now be limited to newly created content elements.
+- Added the events `ModifySupportedImageMimeTypesEvent` and `BeforeImageSubmissionEvent`, allowing projects to extend the image formats supported by metadata generation (e.g. AVIF) and to convert images before they are sent.
+
+### Changed
+
+- Changing the AI Suite Server URL, the GDPR mode or an API key now requires re-entering the password (sudo mode).
+- Optimized the dashboard: the server is asked only once per page load, and the setup card is hidden until the database schema is up to date.
+
+### Fixed
+
+- Fixed translations containing a bare carriage return appearing as a single line in the frontend (fixes #46).
+- Fixed workflow forms losing the selected language when reloading their options, and the workflow list preselecting a different language than it was built for.
+- Fixed a "405" error when reloading the page after running an audit.
+- Fixed own models of a site missing from the image generation wizard and the Easy Language plugin.
+
+### Upgrade notes
+
+- Please clear all caches after updating and compare database.
+
+## [12.27.0] - 2026-11-27
+
+### Added
+
+- Added a filter for untranslated pages to the page translation workflow
+- Added security advisories: admins see a matching advisory for the installed versions in the Reports module and in the system information menu of the toolbar
+- Added a security policy, the CRA user information and secure configuration notes to the documentation, plus support and author details in composer.json
+
+### Changed
+
+- Only administrators can change the AI Suite Server, the GDPR mode and the API keys in the global settings
+- Bundled JavaScript libraries (Chart.js, Sortable) are now built from a lock file and audited for known vulnerabilities
+
+### Fixed
+
+- Fixed alignment of the page translation result columns and wrapping of long card titles
+- Fixed the deletion date being pushed out of view by long task names in the TaskEngine
+- Fixed layout and dark mode of the CKEditor AI panel
+
+### Upgrade notes
+
+- Please clear all caches after updating and compare database.
 
 ## [12.26.0] - 2026-11-15
 

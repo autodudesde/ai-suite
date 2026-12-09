@@ -72,6 +72,9 @@ class AfterFormEnginePageInitializedEventListener
 
                 continue;
             }
+            if (!empty($extConf['autoTranslateNewElementsOnly'])) {
+                continue;
+            }
             $record = BackendUtility::getRecord('tt_content', (int) $uid, 'sys_language_uid');
             if (is_array($record) && 0 === (int) ($record['sys_language_uid'] ?? -1)) {
                 return true;

@@ -3,13 +3,13 @@ import General from "@autodudes/ai-suite/helper/general.js";
 import Ajax from "@autodudes/ai-suite/helper/ajax.js";
 
 class Translation {
-    async addAvailableLibraries(permissions, allowTranslate = false, allowCopy = false) {
+    async addAvailableLibraries(permissions, allowTranslate = false, allowCopy = false, pageId = 0) {
         let actionPrefix = 'copyFromLanguage'
         if(allowTranslate) {
             actionPrefix = 'localize'
         }
         let actions = [];
-        let res = await Ajax.fetchLibraries('aisuite_localization_libraries');
+        let res = await Ajax.fetchLibraries('aisuite_localization_libraries', {pageId: parseInt(pageId, 10) || 0});
         if (General.isUsable(res) && res.success === true) {
             const libraries = res.output.libraries;
             if (libraries.length === 0) {
@@ -23,7 +23,7 @@ class Translation {
             } else {
                 if(permissions) {
                     for (const library of libraries) {
-                        const libraryIcon = await Icons.getIcon('tx-aisuite-model-' + library.model_identifier, Icons.sizes.large);
+                        const libraryIcon = await Icons.getIcon(library.icon || 'tx-aisuite-model-' + library.model_identifier, Icons.sizes.large);
                         const onlyPaid = library.only_paid === 1 && res.output.paidRequestsAvailable === false ? '<span class="badge badge-danger mx-2">(only paid)</span>' : '';
                         const disabled = library.only_paid === 1 && res.output.paidRequestsAvailable === false ? 'style="pointer-events: none"' : '';
                         actions.push(`

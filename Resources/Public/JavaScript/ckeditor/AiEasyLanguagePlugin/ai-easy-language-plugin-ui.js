@@ -20,6 +20,7 @@ export default class AiEasyLanguagePluginUi extends Plugin {
         const editor = this.editor;
         const aiSuiteConfig = editor.config.get('aiSuite') || (TYPO3.settings && TYPO3.settings.aiSuite) || {};
         this.languageCode = aiSuiteConfig.rteLanguageCode || 'en';
+        this.pageId = aiSuiteConfig.pageId || 0;
         this.selectedContent = '';
         this.library = {};
         this.uuid = '';
@@ -79,7 +80,7 @@ export default class AiEasyLanguagePluginUi extends Plugin {
 
     _ensurePrefill() {
         if (this._prefillLoading === null) {
-            this._prefillLoading = this._fetchRteContent().then((prefillContent) => {
+            this._prefillLoading = this._fetchRteContent({pageId: this.pageId}).then((prefillContent) => {
                 if (prefillContent === null || typeof prefillContent !== 'object') {
                     this._prefillLoading = null;
                     return;
@@ -94,8 +95,8 @@ export default class AiEasyLanguagePluginUi extends Plugin {
         return this._prefillLoading;
     }
 
-    async _fetchRteContent() {
-        const res = await Ajax.fetchLibraries('aisuite_ckeditor_easy_language_libraries');
+    async _fetchRteContent(data) {
+        const res = await Ajax.fetchLibraries('aisuite_ckeditor_easy_language_libraries', data);
         return General.isUsable(res) ? res.output : null;
     }
 
@@ -106,6 +107,7 @@ export default class AiEasyLanguagePluginUi extends Plugin {
             selectedContent: this.selectedContent,
             languageCode: this.languageCode,
             uuid: this.uuid,
+            pageId: this.pageId,
             type: 'easy-language',
         };
         const modifyWholeContent = this.modifyWholeContent;

@@ -76,7 +76,7 @@ class PageTranslationController extends AbstractBackendController
         $response = new Response();
 
         try {
-            $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::TRANSLATE, 'translate', ['text']);
+            $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::TRANSLATE, 'translate', ['text'], (int) (((array) $request->getParsedBody())['workflowPagesTranslationPrepare']['startFromPid'] ?? 0));
             if ('Error' === $librariesAnswer->getType()) {
                 return $this->jsonError($response, $librariesAnswer->getMessage());
             }
@@ -136,6 +136,8 @@ class PageTranslationController extends AbstractBackendController
                 'content' => $output,
                 'availableSourceLanguages' => $availableSourceLanguages,
                 'availableTargetLanguages' => $availableTargetLanguages,
+                'selectedSourceLanguage' => $sourceLanguageToUse,
+                'selectedTargetLanguage' => $targetLanguageToUse,
                 'notificationSourceLanguage' => $notificationSourceLanguage,
                 'notificationTargetLanguage' => $notificationTargetLanguage,
             ]);

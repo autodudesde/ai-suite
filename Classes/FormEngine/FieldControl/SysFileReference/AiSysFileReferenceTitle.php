@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace AutoDudes\AiSuite\FormEngine\FieldControl\SysFileReference;
 
 use AutoDudes\AiSuite\Service\BackendUserService;
+use AutoDudes\AiSuite\Service\ImageMimeTypeService;
 use AutoDudes\AiSuite\Service\LocalizationService;
-use AutoDudes\AiSuite\Service\MetadataService;
 use AutoDudes\AiSuite\Service\SiteService;
 use AutoDudes\AiSuite\Service\WorkflowViewService;
 use TYPO3\CMS\Backend\Form\AbstractNode;
@@ -35,7 +35,7 @@ class AiSysFileReferenceTitle extends AbstractNode
                 return [];
             }
             $file = GeneralUtility::makeInstance(ResourceFactory::class)->getFileObject($sysFileId);
-            if (!in_array($file->getMimeType(), MetadataService::SUPPORTED_IMAGE_MIME_TYPES, true)) {
+            if (!GeneralUtility::makeInstance(ImageMimeTypeService::class)->isSupported($file->getMimeType())) {
                 return [];
             }
             $pageUid = (int) $this->data['parentPageRow']['uid'];

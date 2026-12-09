@@ -1,0 +1,350 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers" data-namespace-typo3-fluid="true">
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <f:variable name="ll" value="LLL:EXT:ai_suite/Resources/Private/Language/locallang_module.xlf:aiSuite.module.onboarding." />
+    <h1 class="mb-3 fw-semibold">
+        <core:icon identifier="tx-aisuite-extension-v14" size="medium" />
+        <f:translate key="{ll}header"/>
+    </h1>
+    <f:if condition="{isAdmin}">
+        <div id="aiSuiteOnboarding" class="aisuite-onboarding" data-screen="{screen}">
+            <f:render section="Stepper" arguments="{_all}" />
+            <f:switch expression="{screen}">
+                <f:case value="intro"><f:render section="Intro" arguments="{_all}" /></f:case>
+                <f:case value="done"><f:render section="Done" arguments="{_all}" /></f:case>
+                <f:defaultCase><f:render section="Step" arguments="{_all}" /></f:defaultCase>
+            </f:switch>
+        </div>
+    </f:if>
+</f:section>
+
+<f:section name="Stepper">
+    <nav class="mb-4" aria-label="{f:translate(key: '{ll}stepper')}">
+        <ol class="aisuite-onboarding-stepper" id="aiSuiteOnboardingSteps">
+            <f:for each="{steps}" as="step">
+                <li class="aisuite-onboarding-stepper-item is-{step.status} {f:if(condition: step.active, then: 'is-active')}" data-step="{step.identifier}" data-status="{step.status}">
+                    <a href="{step.url}" {f:if(condition: step.active, then: 'aria-current="step"')} title="{f:translate(key: '{ll}status.{step.status}')}">
+                        <span class="aisuite-onboarding-stepper-number">
+                            {step.position}
+                            <f:if condition="{step.complete}"><span class="aisuite-onboarding-stepper-done"><core:icon identifier="actions-check" size="small" /></span></f:if>
+                        </span>
+                        <span class="aisuite-onboarding-stepper-label">{step.label}</span>
+                    </a>
+                </li>
+            </f:for>
+        </ol>
+    </nav>
+</f:section>
+
+<f:section name="Intro">
+    <div class="card aisuite-onboarding-panel" id="aiSuiteOnboardingIntro">
+        <div class="card-header aisuite-onboarding-header">
+            <h2 class="aisuite-onboarding-title"><f:translate key="{ll}intro.title"/></h2>
+            <p class="mb-0"><f:translate key="{ll}intro.lead"/></p>
+        </div>
+        <div class="card-body aisuite-onboarding-body-padded">
+            <ol class="list-group mb-3 aisuite-onboarding-summary is-overview">
+                <f:for each="{overview}" as="step">
+                    <li class="list-group-item aisuite-onboarding-summary-row" data-step="{step.identifier}" data-status="{step.status}">
+                        <span>{step.position}. {step.title}</span>
+                        <span>
+                            <f:for each="{step.notes}" as="note">
+                                <span class="d-block aisuite-onboarding-summary-{note.severity}">{note.text}</span>
+                            </f:for>
+                        </span>
+                        <f:render section="StepActions" arguments="{entry: step, return: 'intro', ll: ll}" />
+                    </li>
+                </f:for>
+            </ol>
+            <p class="text-muted mb-0"><f:translate key="{ll}intro.hint"/></p>
+        </div>
+        <div class="card-footer aisuite-onboarding-footer">
+            <a href="{dashboardUrl}" class="btn btn-default"><f:translate key="{ll}close"/></a>
+            <span class="flex-grow-1"></span>
+            <a href="{startUrl}" class="btn btn-primary" id="aiSuiteOnboardingStart"><f:translate key="{ll}intro.start"/></a>
+        </div>
+    </div>
+</f:section>
+
+<f:section name="Step">
+    <div class="card aisuite-onboarding-panel">
+        <div class="card-header aisuite-onboarding-header">
+            <h2 class="aisuite-onboarding-title">{current.title}</h2>
+            <p class="mb-0">{current.description}</p>
+        </div>
+        <form method="post" action="{saveUrl}" id="aiSuiteOnboardingForm" data-step="{current.identifier}">
+            <div class="card-body">
+                <f:for each="{current.notes}" as="note">
+                    <f:switch expression="{note.severity}">
+                        <f:case value="success">
+                            <p class="aisuite-onboarding-status" role="status"><core:icon identifier="actions-check" size="small" /> {note.text}</p>
+                        </f:case>
+                        <f:case value="danger">
+                            <div class="alert alert-warning" role="alert">{note.text}</div>
+                        </f:case>
+                        <f:defaultCase>
+                            <div class="alert alert-{note.severity}" role="status">{note.text}</div>
+                        </f:defaultCase>
+                    </f:switch>
+                </f:for>
+                <div class="aisuite-onboarding-questions">
+                    <f:for each="{current.questions}" as="question">
+                        <f:render section="Question" arguments="{question: question, ll: ll}" />
+                    </f:for>
+                </div>
+                <f:if condition="{current.links}">
+                    <div class="aisuite-onboarding-section">
+                        <div class="aisuite-onboarding-choices">
+                            <f:for each="{current.links}" as="link">
+                                <f:render section="LinkCard" arguments="{link: link}" />
+                            </f:for>
+                        </div>
+                    </div>
+                </f:if>
+                <f:if condition="{current.advanced}">
+                    <details class="aisuite-onboarding-details aisuite-onboarding-advanced">
+                        <summary class="btn btn-default btn-sm"><f:translate key="{ll}advanced"/></summary>
+                        <div class="pt-3">
+                            <f:for each="{current.advanced}" as="question">
+                                <f:render section="Question" arguments="{question: question, ll: ll}" />
+                            </f:for>
+                        </div>
+                    </details>
+                </f:if>
+            </div>
+            <div class="card-footer aisuite-onboarding-footer">
+                <a href="{previousUrl}" class="btn btn-default"><f:translate key="{ll}back"/></a>
+                <span class="flex-grow-1"></span>
+                <f:if condition="{skipUrl} && {current.hasQuestions}">
+                    <a href="{skipUrl}" class="btn btn-default btn-sm" id="aiSuiteOnboardingSkip"><f:translate key="{ll}skip"/></a>
+                </f:if>
+                <button type="submit" class="btn btn-primary" id="aiSuiteOnboardingSave">
+                    <f:if condition="{current.hasQuestions}">
+                        <f:then>
+                            <f:if condition="{isLast}">
+                                <f:then><f:translate key="{ll}saveAndFinish"/></f:then>
+                                <f:else><f:translate key="{ll}saveAndContinue"/></f:else>
+                            </f:if>
+                        </f:then>
+                        <f:else><f:translate key="{ll}continue"/></f:else>
+                    </f:if>
+                </button>
+            </div>
+        </form>
+    </div>
+</f:section>
+
+<f:section name="Question">
+    <div class="aisuite-onboarding-question {f:if(condition: question.compact, then: 'is-compact')} {f:if(condition: question.category, then: 'is-category')} {f:if(condition: question.half, then: 'is-half')}" data-question="{question.name}" data-visible-when="{question.visibleWhen}">
+    <f:if condition="{question.sectionTitle}"><h3 class="aisuite-onboarding-group-title">{question.sectionTitle}</h3></f:if>
+    <f:switch expression="{question.type}">
+        <f:case value="choice">
+            <fieldset class="aisuite-onboarding-section">
+                <legend class="aisuite-onboarding-section-title">{question.label}</legend>
+                <f:if condition="{question.description}"><p class="text-muted">{question.description}</p></f:if>
+                <div class="aisuite-onboarding-choices">
+                    <f:for each="{question.options}" as="option" iteration="iterator">
+                        <label class="aisuite-onboarding-card" for="onboarding-{question.name}-{iterator.index}">
+                            <input type="radio" class="aisuite-onboarding-input" id="onboarding-{question.name}-{iterator.index}" name="values[{question.name}]" value="{option.value}" {f:if(condition: option.selected, then: 'checked="checked"')} />
+                            <span class="aisuite-onboarding-check" aria-hidden="true"><core:icon identifier="actions-check" size="small" /></span>
+                            <span class="aisuite-onboarding-card-head">
+                                <f:if condition="{option.icon}"><core:icon identifier="{option.icon}" size="medium" /></f:if>
+                                <span class="aisuite-onboarding-card-title">{option.label}</span>
+                            </span>
+                            <f:if condition="{option.recommended}"><span class="badge badge-success align-self-start"><f:translate key="{ll}recommended"/></span></f:if>
+                            <f:if condition="{option.description}"><span class="aisuite-onboarding-card-text">{option.description}</span></f:if>
+                        </label>
+                    </f:for>
+                </div>
+            </fieldset>
+        </f:case>
+        <f:case value="multichoice">
+            <fieldset class="aisuite-onboarding-section">
+                <legend class="aisuite-onboarding-section-title">{question.label}</legend>
+                <f:if condition="{question.description}"><p class="text-muted">{question.description}</p></f:if>
+                <input type="hidden" name="values[{question.name}]" value="" />
+                <div class="aisuite-onboarding-choices">
+                    <f:for each="{question.options}" as="option" iteration="iterator">
+                        <label class="aisuite-onboarding-card" for="onboarding-{question.name}-{iterator.index}">
+                            <input type="checkbox" class="aisuite-onboarding-input" id="onboarding-{question.name}-{iterator.index}" name="values[{question.name}][]" value="{option.value}" {f:if(condition: option.selected, then: 'checked="checked"')} />
+                            <span class="aisuite-onboarding-check" aria-hidden="true"><core:icon identifier="actions-check" size="small" /></span>
+                            <span class="aisuite-onboarding-card-head">
+                                <f:if condition="{option.icon}"><core:icon identifier="{option.icon}" size="medium" /></f:if>
+                                <span class="aisuite-onboarding-card-title">{option.label}</span>
+                            </span>
+                            <f:if condition="{option.description}"><span class="aisuite-onboarding-card-text">{option.description}</span></f:if>
+                        </label>
+                    </f:for>
+                </div>
+            </fieldset>
+        </f:case>
+        <f:case value="toggle">
+            <div class="aisuite-onboarding-section">
+                <label class="aisuite-onboarding-card" for="onboarding-{question.name}">
+                    <input type="hidden" name="values[{question.name}]" value="0" />
+                    <input type="checkbox" class="aisuite-onboarding-input" id="onboarding-{question.name}" name="values[{question.name}]" value="1" {f:if(condition: question.checked, then: 'checked="checked"')} />
+                    <span class="aisuite-onboarding-check" aria-hidden="true"><core:icon identifier="actions-check" size="small" /></span>
+                    <span class="aisuite-onboarding-card-head"><span class="aisuite-onboarding-card-title">{question.label}</span></span>
+                    <f:if condition="{question.description}"><span class="aisuite-onboarding-card-text">{question.description}</span></f:if>
+                </label>
+            </div>
+        </f:case>
+        <f:case value="select">
+            <div class="aisuite-onboarding-section">
+                <label class="aisuite-onboarding-section-title" for="onboarding-{question.name}">{question.label}</label>
+                <f:if condition="{question.description}"><p class="text-muted">{question.description}</p></f:if>
+                <select class="form-select" id="onboarding-{question.name}" name="values[{question.name}]">
+                    <f:for each="{question.options}" as="option">
+                        <option value="{option.value}" {f:if(condition: option.selected, then: 'selected="selected"')}>{option.label}</option>
+                    </f:for>
+                </select>
+            </div>
+        </f:case>
+        <f:case value="secret">
+            <div class="aisuite-onboarding-section">
+                <label class="aisuite-onboarding-section-title" for="onboarding-{question.name}">
+                    {question.label}
+                    <f:for each="{question.status}" as="status">
+                        <span class="aisuite-onboarding-status" role="status"><core:icon identifier="actions-check" size="small" /> {status.text}</span>
+                    </f:for>
+                </label>
+                <f:if condition="{question.placeholder}">
+                    <p class="mb-2"><f:translate key="{ll}storedValue"/> <code class="aisuite-onboarding-masked">{question.placeholder}</code></p>
+                </f:if>
+                <input type="password" class="form-control" id="onboarding-{question.name}" name="values[{question.name}]" value="" placeholder="{question.placeholder}" autocomplete="new-password" />
+                <f:if condition="{question.description}"><div class="form-text">{question.description}</div></f:if>
+            </div>
+        </f:case>
+        <f:case value="checklist">
+            <f:if condition="{question.advanced}">
+                <f:then><f:render section="Checklist" arguments="{question: question}" /></f:then>
+                <f:else>
+                    <fieldset class="aisuite-onboarding-section">
+                        <legend class="aisuite-onboarding-section-title">{question.label}</legend>
+                        <f:if condition="{question.description}"><p class="text-muted">{question.description}</p></f:if>
+                        <f:render section="ChecklistOptions" arguments="{question: question}" />
+                    </fieldset>
+                </f:else>
+            </f:if>
+        </f:case>
+        <f:defaultCase>
+            <div class="aisuite-onboarding-section">
+                <label class="aisuite-onboarding-section-title" for="onboarding-{question.name}">{question.label}</label>
+                <f:if condition="{question.description}"><p class="text-muted">{question.description}</p></f:if>
+                <input type="text" class="form-control" id="onboarding-{question.name}" name="values[{question.name}]" value="{question.value}" />
+            </div>
+        </f:defaultCase>
+    </f:switch>
+    </div>
+</f:section>
+
+<f:section name="Checklist">
+    <details class="aisuite-onboarding-details" data-checklist="{question.name}">
+        <summary>
+            <span>{question.label}</span>
+            <span class="badge badge-default aisuite-onboarding-count" data-count></span>
+        </summary>
+        <div class="pt-3">
+            <f:if condition="{question.description}"><p class="text-muted">{question.description}</p></f:if>
+            <p class="aisuite-onboarding-bulk">
+                <button type="button" class="aisuite-onboarding-bulk-link" data-check-all="1"><f:translate key="LLL:EXT:ai_suite/Resources/Private/Language/locallang_module.xlf:aiSuite.module.onboarding.selectAll"/></button>
+                <span aria-hidden="true">·</span>
+                <button type="button" class="aisuite-onboarding-bulk-link" data-check-all="0"><f:translate key="LLL:EXT:ai_suite/Resources/Private/Language/locallang_module.xlf:aiSuite.module.onboarding.selectNone"/></button>
+            </p>
+            <f:render section="ChecklistOptions" arguments="{question: question}" />
+        </div>
+    </details>
+</f:section>
+
+<f:section name="ChecklistOptions">
+    <div class="aisuite-onboarding-checklist">
+        <f:for each="{question.options}" as="option" iteration="iterator">
+            <div class="form-check {f:if(condition: option.disabled, then: 'is-disabled')}">
+                <input type="checkbox" class="form-check-input" id="onboarding-{question.name}-{iterator.index}" name="values[{question.name}][]" value="{option.value}" {f:if(condition: option.selected, then: 'checked="checked"')} {f:if(condition: option.disabled, then: 'disabled="disabled"')} />
+                <label class="form-check-label" for="onboarding-{question.name}-{iterator.index}" title="{option.value}">
+                    {option.label}
+                    <f:if condition="{option.description}"><small class="d-block text-muted">{option.description}</small></f:if>
+                </label>
+            </div>
+        </f:for>
+    </div>
+</f:section>
+
+<f:section name="LinkCard">
+    <a href="{link.url}" class="aisuite-onboarding-card aisuite-onboarding-link" {f:if(condition: link.external, then: 'target="_blank" rel="noopener noreferrer"')}>
+        <span class="aisuite-onboarding-card-head">
+            <f:if condition="{link.icon}"><core:icon identifier="{link.icon}" size="medium" /></f:if>
+            <span class="aisuite-onboarding-card-title">{link.label}</span>
+            <f:if condition="{link.external}"><core:icon identifier="actions-window-open" size="small" /></f:if>
+        </span>
+        <f:if condition="{link.description}"><span class="aisuite-onboarding-card-text">{link.description}</span></f:if>
+    </a>
+</f:section>
+
+<f:section name="StepActions">
+    <span class="aisuite-onboarding-step-actions">
+        <f:render section="MarkAction" arguments="{entry: entry, return: return, ll: ll}" />
+        <f:render section="StatusBadge" arguments="{status: entry.status, ll: ll}" />
+        <a href="{entry.url}" class="btn btn-default">
+            <f:if condition="{entry.status} == 'done'">
+                <f:then><f:translate key="{ll}done.change"/></f:then>
+                <f:else><f:translate key="{ll}setUp"/></f:else>
+            </f:if>
+        </a>
+    </span>
+</f:section>
+
+<f:section name="MarkAction">
+    <span class="aisuite-onboarding-mark">
+    <f:if condition="{entry.canMark}">
+        <form method="post" action="{entry.markUrl}">
+            <input type="hidden" name="return" value="{return}" />
+            <button type="submit" class="btn btn-sm btn-default"><f:translate key="{ll}mark.done"/></button>
+        </form>
+    </f:if>
+    </span>
+</f:section>
+
+<f:section name="StatusBadge">
+    <f:switch expression="{status}">
+        <f:case value="done"><span class="badge badge-success"><f:translate key="{ll}status.done"/></span></f:case>
+        <f:case value="open"><span class="badge badge-warning"><f:translate key="{ll}status.open"/></span></f:case>
+    </f:switch>
+</f:section>
+
+<f:section name="Done">
+    <div class="card aisuite-onboarding-panel" id="aiSuiteOnboardingDone">
+        <div class="card-header aisuite-onboarding-header">
+            <h2 class="aisuite-onboarding-title"><f:translate key="{ll}done.title"/></h2>
+            <p class="mb-0"><f:translate key="{ll}done.lead"/></p>
+        </div>
+        <div class="card-body">
+            <div class="aisuite-onboarding-section">
+                <div class="list-group aisuite-onboarding-summary">
+                    <f:for each="{summary}" as="entry">
+                        <div class="list-group-item aisuite-onboarding-summary-row">
+                            <span class="fw-bold">{entry.label}</span>
+                            <span>
+                                <f:for each="{entry.notes}" as="note">
+                                    <span class="d-block aisuite-onboarding-summary-{note.severity}">{note.text}</span>
+                                </f:for>
+                            </span>
+                            <f:render section="StepActions" arguments="{entry: entry, return: 'done', ll: ll}" />
+                        </div>
+                    </f:for>
+                </div>
+            </div>
+            <div class="aisuite-onboarding-section">
+                <h3 class="aisuite-onboarding-section-title"><f:translate key="{ll}done.next"/></h3>
+                <div class="aisuite-onboarding-choices">
+                    <f:for each="{nextLinks}" as="link">
+                        <f:render section="LinkCard" arguments="{link: link}" />
+                    </f:for>
+                </div>
+            </div>
+        </div>
+    </div>
+</f:section>
+</html>

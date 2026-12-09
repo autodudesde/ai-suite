@@ -24,12 +24,14 @@ use AutoDudes\AiSuite\Hooks\ProvenanceHook;
 use AutoDudes\AiSuite\Hooks\TranslationHook;
 use AutoDudes\AiSuite\Preview\ProvenancePreviewRenderer;
 use AutoDudes\AiSuite\Providers\PagesContextMenuProvider;
+use AutoDudes\AiSuite\Service\ImageMimeTypeService;
 use AutoDudes\AiSuite\Service\MetadataService;
 use AutoDudes\AiSuite\Service\MultiLanguageTranslationService;
 use AutoDudes\AiSuite\Service\ProvenanceCaptureService;
 use AutoDudes\AiSuite\Service\ProvenanceService;
 use AutoDudes\AiSuite\Service\SendRequestService;
 use AutoDudes\AiSuite\Service\TranslationService;
+use AutoDudes\AiSuite\Tca\ByomBookingItemsProcFunc;
 use AutoDudes\AiSuite\Tca\PromptTemplateTypeItemsProcFunc;
 use AutoDudes\AiSuite\Tca\ScopeItemsProcFunc;
 use AutoDudes\AiSuite\Widgets\Provider\AuditScoreDistributionDataProvider;
@@ -70,6 +72,10 @@ return function (ContainerConfigurator $configurator, ContainerBuilder $containe
     ;
 
     $services->set(ScopeItemsProcFunc::class)
+        ->public()
+    ;
+
+    $services->set(ByomBookingItemsProcFunc::class)
         ->public()
     ;
 
@@ -126,6 +132,9 @@ return function (ContainerConfigurator $configurator, ContainerBuilder $containe
     ;
 
     $services->set(MetadataService::class)
+        ->public()
+    ;
+    $services->set(ImageMimeTypeService::class)
         ->public()
     ;
     $services->set(TranslationService::class)

@@ -86,6 +86,11 @@ $beGroupColumns = [
             'eval' => 'trim',
         ],
     ],
+    'tx_aisuite_onboarding_key' => [
+        'config' => [
+            'type' => 'passthrough',
+        ],
+    ],
 ];
 ExtensionManagementUtility::addTCAcolumns(
     'be_groups',

@@ -29,5 +29,5 @@ $EM_CONF['ai_suite'] = [
     'state' => 'stable',
     'uploadfolder' => 0,
     'clearCacheOnLoad' => 1,
-    'version' => '13.21.0',
+    'version' => '13.22.0',
 ];

@@ -276,26 +276,14 @@ class PagesTranslationPrepare {
                 document.querySelector('#resultsToExecute').innerHTML = res.output.content;
                 const sourceLanguageSelect = document.querySelector('select[name="workflowPagesTranslationPrepare[sourceLanguage]"]');
                 if (sourceLanguageSelect && General.isUsable(res.output.availableSourceLanguages)) {
-                    sourceLanguageSelect.innerHTML = '';
-                    Object.entries(res.output.availableSourceLanguages).forEach(([identifier, label]) => {
-                        const option = document.createElement('option');
-                        option.value = identifier;
-                        option.textContent = label;
-                        sourceLanguageSelect.appendChild(option);
-                    });
+                    General.replaceSelectOptions(sourceLanguageSelect, res.output.availableSourceLanguages, res.output.selectedSourceLanguage, formData.get('workflowPagesTranslationPrepare[sourceLanguage]'));
                 }
                 if(General.isUsable(res.output.notificationSourceLanguage) && res.output.notificationSourceLanguage !== '') {
                     Notification.info(TYPO3.lang['aiSuite.notification.sysLanguage.pageTreeChanged'], res.output.notificationSourceLanguage);
                 }
                 const targetLanguageSelect = document.querySelector('select[name="workflowPagesTranslationPrepare[targetLanguage]"]');
                 if (targetLanguageSelect && General.isUsable(res.output.availableTargetLanguages)) {
-                    targetLanguageSelect.innerHTML = '';
-                    Object.entries(res.output.availableTargetLanguages).forEach(([identifier, label]) => {
-                        const option = document.createElement('option');
-                        option.value = identifier;
-                        option.textContent = label;
-                        targetLanguageSelect.appendChild(option);
-                    });
+                    General.replaceSelectOptions(targetLanguageSelect, res.output.availableTargetLanguages, res.output.selectedTargetLanguage, formData.get('workflowPagesTranslationPrepare[targetLanguage]'));
                 }
                 if(General.isUsable(res.output.notificationTargetLanguage) && res.output.notificationTargetLanguage !== '') {
                     Notification.info(TYPO3.lang['aiSuite.notification.sysLanguage.pageTreeChanged'], res.output.notificationTargetLanguage);
