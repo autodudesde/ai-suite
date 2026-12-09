@@ -9,19 +9,24 @@ use AutoDudes\AiSuite\Enumeration\GenerationLibraryEnumeration;
 use AutoDudes\AiSuite\Localization\Handler\DynamicAiLocalizationHandler;
 use AutoDudes\AiSuite\Localization\Handler\NoModelsAvailableHandler;
 use AutoDudes\AiSuite\Service\BackendUserService;
+use AutoDudes\AiSuite\Service\ByomIconService;
+use AutoDudes\AiSuite\Service\ByomModelService;
+use AutoDudes\AiSuite\Service\LibraryService;
 use AutoDudes\AiSuite\Service\LocalizationService;
 use AutoDudes\AiSuite\Service\SendRequestService;
 use AutoDudes\AiSuite\Service\SiteService;
+use AutoDudes\AiSuite\Utility\ByomIdentifierUtility;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Backend\Localization\LocalizationHandlerInterface;
 use TYPO3\CMS\Backend\Localization\LocalizationHandlerRegistry;
 use TYPO3\CMS\Backend\Localization\LocalizationInstructions;
+use TYPO3\CMS\Core\Imaging\IconRegistry;
 
 class AiSuiteLocalizationHandlerRegistry extends LocalizationHandlerRegistry
 {
-    /** @var null|array<string, LocalizationHandlerInterface> */
-    private ?array $dynamicHandlers = null;
+    /** @var array<string, array<string, LocalizationHandlerInterface>> */
+    private array $dynamicHandlers = [];
 
     public function __construct(
         private readonly LocalizationHandlerRegistry $inner,
@@ -32,6 +37,8 @@ class AiSuiteLocalizationHandlerRegistry extends LocalizationHandlerRegistry
         private readonly LocalizationService $localizationService,
         private readonly LoggerInterface $logger,
         private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly IconRegistry $iconRegistry,
+        private readonly ByomModelService $byomModelService,
     ) {
         parent::__construct([], $this->eventDispatcher);
     }
@@ -40,7 +47,7 @@ class AiSuiteLocalizationHandlerRegistry extends LocalizationHandlerRegistry
     {
         $coreHandlers = $this->inner->getAvailableHandlers($instructions);
 
-        $dynamicHandlers = $this->getDynamicHandlers();
+        $dynamicHandlers = $this->getDynamicHandlers($this->byomModelService->scopePageOf($instructions->mainRecordType, $instructions->recordUid));
         $availableDynamic = [];
         foreach ($dynamicHandlers as $handler) {
             if ($handler->isAvailable($instructions)) {
@@ -58,7 +65,7 @@ class AiSuiteLocalizationHandlerRegistry extends LocalizationHandlerRegistry
 
     public function hasHandler(string $identifier): bool
     {
-        if (isset($this->getDynamicHandlers()[$identifier])) {
+        if (isset($this->getDynamicHandlers(null)[$identifier])) {
             return true;
         }
 
@@ -71,7 +78,7 @@ class AiSuiteLocalizationHandlerRegistry extends LocalizationHandlerRegistry
 
     public function getHandler(string $identifier): LocalizationHandlerInterface
     {
-        $dynamicHandlers = $this->getDynamicHandlers();
+        $dynamicHandlers = $this->getDynamicHandlers(null);
         if (isset($dynamicHandlers[$identifier])) {
             return $dynamicHandlers[$identifier];
         }
@@ -86,36 +93,38 @@ class AiSuiteLocalizationHandlerRegistry extends LocalizationHandlerRegistry
     /**
      * @return array<string, LocalizationHandlerInterface>
      */
-    private function getDynamicHandlers(): array
+    private function getDynamicHandlers(?int $pageId): array
     {
-        if (null !== $this->dynamicHandlers) {
-            return $this->dynamicHandlers;
+        $cacheKey = null === $pageId ? 'all' : 'page-'.$pageId;
+        if (isset($this->dynamicHandlers[$cacheKey])) {
+            return $this->dynamicHandlers[$cacheKey];
         }
 
-        $this->dynamicHandlers = [];
+        $handlers = [];
 
         try {
             $librariesAnswer = $this->sendRequestService->sendLibrariesRequest(
                 GenerationLibraryEnumeration::TRANSLATE,
                 'translate',
-                ['text']
+                ['text'],
+                $pageId,
             );
 
             if ('Error' === $librariesAnswer->getType()) {
                 $this->logger->warning('Could not fetch AI Suite translation libraries for localization handlers');
 
-                return $this->dynamicHandlers;
+                return $this->dynamicHandlers[$cacheKey] = $handlers;
             }
 
             $libraries = $librariesAnswer->getResponseData()['textGenerationLibraries'] ?? [];
 
             foreach ($libraries as $library) {
                 $identifier = $library['model_identifier'] ?? '';
-                if ('' === $identifier) {
+                if ('' === $identifier || LibraryService::isVisionLibrary($library)) {
                     continue;
                 }
 
-                $this->dynamicHandlers[$identifier] = new DynamicAiLocalizationHandler(
+                $handlers[$identifier] = new DynamicAiLocalizationHandler(
                     $this->siteService,
                     $this->backendUserService,
                     $this->pagesRepository,
@@ -124,13 +133,13 @@ class AiSuiteLocalizationHandlerRegistry extends LocalizationHandlerRegistry
                     $identifier,
                     $library['name'] ?? $identifier,
                     $library['info'] ? strip_tags($library['info']) : '',
-                    'tx-aisuite-model-'.$identifier
+                    ByomIdentifierUtility::isByom($identifier) ? ByomIconService::iconIdentifier($identifier, $this->iconRegistry) : 'tx-aisuite-model-'.$identifier
                 );
             }
         } catch (\Throwable $e) {
             $this->logger->error('Error fetching AI Suite translation libraries: '.$e->getMessage());
         }
 
-        return $this->dynamicHandlers;
+        return $this->dynamicHandlers[$cacheKey] = $handlers;
     }
 }

@@ -21,6 +21,10 @@ return [
         'provider' => SvgIconProvider::class,
         'source' => 'EXT:ai_suite/Resources/Public/Icons/check.svg',
     ],
+    'tx-aisuite-model-byom' => [
+        'provider' => SvgIconProvider::class,
+        'source' => 'EXT:ai_suite/Resources/Public/Icons/Models/Byom.svg',
+    ],
     'tx-aisuite-model-ChatGPT' => [
         'provider' => SvgIconProvider::class,
         'source' => 'EXT:ai_suite/Resources/Public/Icons/Models/ChatGPT.svg',

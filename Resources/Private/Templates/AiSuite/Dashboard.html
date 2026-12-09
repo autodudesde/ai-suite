@@ -61,6 +61,34 @@
         </div>
     </div>
 
+    <f:if condition="{onboarding}">
+        <div class="panel panel-default mb-4" id="aiSuiteOnboardingCard">
+            <div class="panel-heading">
+                <label class="panel-title fw-bold">
+                    <core:icon identifier="actions-cog" />
+                    <f:translate key="LLL:EXT:ai_suite/Resources/Private/Language/locallang_module.xlf:aiSuite.module.onboarding.card.title"/>
+                </label>
+            </div>
+            <div class="panel-body d-flex flex-wrap align-items-center gap-3">
+                <f:if condition="{onboarding.complete}">
+                    <f:then>
+                        <span><f:translate key="LLL:EXT:ai_suite/Resources/Private/Language/locallang_module.xlf:aiSuite.module.onboarding.card.done"/></span>
+                        <a href="{onboarding.uri}" class="btn btn-default"><f:translate key="LLL:EXT:ai_suite/Resources/Private/Language/locallang_module.xlf:aiSuite.module.onboarding.card.reopen"/></a>
+                    </f:then>
+                    <f:else>
+                        <span><f:translate key="LLL:EXT:ai_suite/Resources/Private/Language/locallang_module.xlf:aiSuite.module.onboarding.card.progress" arguments="{0: onboarding.done, 1: onboarding.total}"/></span>
+                        <a href="{onboarding.uri}" class="btn btn-primary">
+                            <f:if condition="{onboarding.done}">
+                                <f:then><f:translate key="LLL:EXT:ai_suite/Resources/Private/Language/locallang_module.xlf:aiSuite.module.onboarding.card.continue"/></f:then>
+                                <f:else><f:translate key="LLL:EXT:ai_suite/Resources/Private/Language/locallang_module.xlf:aiSuite.module.onboarding.card.start"/></f:else>
+                            </f:if>
+                        </a>
+                    </f:else>
+                </f:if>
+            </div>
+        </div>
+    </f:if>
+
     <h2 class="mb-3 fw-semibold">
         <core:icon identifier="actions-system-tree-search-open" />
         <f:translate key="LLL:EXT:ai_suite/Resources/Private/Language/locallang_module.xlf:aiSuite.module.dashboard.headerSections"/>

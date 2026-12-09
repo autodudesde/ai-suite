@@ -146,13 +146,7 @@ class PagesPrepare {
                 document.querySelector('#resultsToExecute').innerHTML = res.output.content;
                 const languageSelect = document.querySelector('select[name="workflowPagesPrepare[sysLanguage]"]');
                 if (languageSelect && General.isUsable(res.output.availableSysLanguages)) {
-                    languageSelect.innerHTML = '';
-                    Object.entries(res.output.availableSysLanguages).forEach(([identifier, label]) => {
-                        const option = document.createElement('option');
-                        option.value = identifier;
-                        option.textContent = label;
-                        languageSelect.appendChild(option);
-                    });
+                    General.replaceSelectOptions(languageSelect, res.output.availableSysLanguages, res.output.selectedSysLanguage, formData.get('workflowPagesPrepare[sysLanguage]'));
                 }
                 if(General.isUsable(res.output.notification) && res.output.notification !== '') {
                     Notification.info(TYPO3.lang['aiSuite.notification.sysLanguage.pageTreeChanged'], res.output.notification);

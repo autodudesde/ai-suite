@@ -81,7 +81,7 @@ class PageMetadataController extends AbstractBackendController
         $response = new Response();
 
         try {
-            $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::METADATA, 'createMetadata', ['text']);
+            $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::METADATA, 'createMetadata', ['text'], (int) (((array) $request->getParsedBody())['workflowPagesPrepare']['startFromPid'] ?? 0));
             if ('Error' === $librariesAnswer->getType()) {
                 return $this->jsonError($response, $librariesAnswer->getResponseData()['message']);
             }
@@ -140,6 +140,7 @@ class PageMetadataController extends AbstractBackendController
                 'parentUuid' => $this->aiSuiteContext->uuidService->generateUuid(),
                 'content' => $output,
                 'availableSysLanguages' => $availableLanguages,
+                'selectedSysLanguage' => $sysLanguageToUse,
                 'notification' => $notification,
             ]);
         } catch (\Exception $e) {
@@ -189,6 +190,7 @@ class PageMetadataController extends AbstractBackendController
             $workflowData['textAiModel'],
             $this->requestService,
             $this->backgroundTaskRepository,
+            pageId: (int) array_key_first($pages),
         );
         if (null !== $errorMessage) {
             return $this->logError($errorMessage, $response, 503);

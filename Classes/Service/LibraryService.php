@@ -16,6 +16,7 @@ namespace AutoDudes\AiSuite\Service;
 
 use AutoDudes\AiSuite\Domain\Model\Dto\ServerAnswer\ClientAnswer;
 use AutoDudes\AiSuite\Enumeration\GenerationLibraryEnumeration;
+use AutoDudes\AiSuite\Utility\ByomIdentifierUtility;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\SingletonInterface;
 
@@ -98,7 +99,21 @@ class LibraryService implements SingletonInterface
      */
     public static function isVisionLibrary(array $library): bool
     {
-        return in_array((string) ($library['model_identifier'] ?? ''), self::VISION_MODEL_IDENTIFIERS, true);
+        $identifier = (string) ($library['model_identifier'] ?? '');
+
+        return !empty($library['vision'])
+            || in_array($identifier, self::VISION_MODEL_IDENTIFIERS, true)
+            || ByomIdentifierUtility::isVision($identifier);
+    }
+
+    /**
+     * @param array<array-key, mixed> $library
+     */
+    public static function isAuditLibrary(array $library): bool
+    {
+        return !empty($library['model_identifier'])
+            && !self::isVisionLibrary($library)
+            && !ByomIdentifierUtility::isByom((string) $library['model_identifier']);
     }
 
     /**

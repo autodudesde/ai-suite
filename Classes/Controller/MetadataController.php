@@ -104,7 +104,7 @@ class MetadataController extends AbstractBackendController
     public function getMetadataWizardSlideOneAction(ServerRequestInterface $request): ResponseInterface
     {
         $response = new Response();
-        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::METADATA, 'createMetadata', ['text']);
+        $librariesAnswer = $this->requestService->sendLibrariesRequest(GenerationLibraryEnumeration::METADATA, 'createMetadata', ['text'], (int) (((array) $request->getParsedBody())['pageId'] ?? 0));
         if ('Error' === $librariesAnswer->getType()) {
             $response->getBody()->write(
                 (string) json_encode(
@@ -217,7 +217,8 @@ class MetadataController extends AbstractBackendController
             $params['langIsoCode'],
             [
                 'text' => $params['textAiModel'],
-            ]
+            ],
+            pageId: (int) ($params['pageId'] ?? 0),
         );
         if ('Error' === $answer->getType()) {
             $this->logError($answer->getMessage(), $response, 503);

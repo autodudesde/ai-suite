@@ -17,9 +17,13 @@ namespace AutoDudes\AiSuite\Controller;
 use AutoDudes\AiSuite\Controller\Trait\AjaxResponseTrait;
 use AutoDudes\AiSuite\Domain\Repository\RequestsRepository;
 use AutoDudes\AiSuite\Factory\SettingsFactory;
+use AutoDudes\AiSuite\Onboarding\OnboardingConnection;
+use AutoDudes\AiSuite\Onboarding\OnboardingProgress;
+use AutoDudes\AiSuite\Onboarding\OnboardingStepCollector;
 use AutoDudes\AiSuite\Service\AiSuiteContext;
 use AutoDudes\AiSuite\Service\SendRequestService;
 use AutoDudes\AiSuite\Service\TranslationService;
+use Doctrine\DBAL\Exception as DbalException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -55,6 +59,9 @@ class AiSuiteController extends AbstractBackendController
         protected readonly RequestsRepository $requestsRepository,
         protected readonly SettingsFactory $settingsFactory,
         protected readonly LoggerInterface $logger,
+        protected readonly OnboardingStepCollector $onboardingStepCollector,
+        protected readonly OnboardingProgress $onboardingProgress,
+        protected readonly OnboardingConnection $onboardingConnection,
     ) {
         parent::__construct(
             $moduleTemplateFactory,
@@ -98,21 +105,21 @@ class AiSuiteController extends AbstractBackendController
                     ContextualFeedbackSeverity::NOTICE
                 );
             }
-            $answer = $this->requestService->sendDataRequest('getRequestsState');
+            $state = $this->onboardingConnection->remember($this->requestService->sendDataRequest('getRequestsState'));
             $freeRequests = -1;
             $paidRequests = -1;
             $aboRequests = -1;
             $modelType = '-';
-            if ('RequestsState' === $answer->getType()) {
-                $freeRequests = $answer->getResponseData()['free_requests'] ?? -1;
-                $paidRequests = $answer->getResponseData()['paid_requests'] ?? -1;
-                $aboRequests = $answer->getResponseData()['abo_requests'] ?? -1;
-                $modelType = $answer->getResponseData()['model_type'] ?? '';
+            if ($state['ok']) {
+                $freeRequests = $state['data']['free_requests'] ?? -1;
+                $paidRequests = $state['data']['paid_requests'] ?? -1;
+                $aboRequests = $state['data']['abo_requests'] ?? -1;
+                $modelType = $state['data']['model_type'] ?? '';
                 $this->requestsRepository->setRequests($freeRequests, $paidRequests, $aboRequests, $modelType, $this->extConf['aiSuiteApiKey']);
             } else {
                 $this->requestsRepository->deleteRequests($this->extConf['aiSuiteApiKey']);
                 $this->view->addFlashMessage(
-                    $answer->getResponseData()['message'],
+                    $state['message'],
                     $this->aiSuiteContext->localizationService->translate('module:aiSuite.module.warningFetchingCreditsState.title'),
                     ContextualFeedbackSeverity::WARNING
                 );
@@ -138,6 +145,9 @@ class AiSuiteController extends AbstractBackendController
                 'aboutUri' => (string) $this->uriBuilder->buildUriFromRoute('web_aisuite.about'),
             ]);
             BackendUtility::setUpdateSignal('updateTopbar');
+            if ($backendUserService->getBackendUser()?->isAdmin() ?? false) {
+                $this->assignOnboarding();
+            }
         } catch (\Throwable $e) {
             $this->logger->error($e->getMessage());
             $this->view->addFlashMessage(
@@ -185,5 +195,23 @@ class AiSuiteController extends AbstractBackendController
         );
 
         return $response;
+    }
+
+    private function assignOnboarding(): void
+    {
+        try {
+            $steps = $this->onboardingStepCollector->steps();
+            $done = \count(array_filter($steps, fn ($step): bool => OnboardingProgress::DONE === $this->onboardingProgress->status($step)));
+        } catch (DbalException $e) {
+            $this->logger->warning('The setup card is left out until the database schema of the AI Suite is up to date', ['exception' => $e->getMessage()]);
+
+            return;
+        }
+        $this->view->assign('onboarding', [
+            'uri' => (string) $this->uriBuilder->buildUriFromRoute(OnboardingController::ROUTE),
+            'done' => $done,
+            'total' => \count($steps),
+            'complete' => $done === \count($steps),
+        ]);
     }
 }

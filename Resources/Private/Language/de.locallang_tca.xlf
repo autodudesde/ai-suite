@@ -536,6 +536,82 @@
                 <source>Access to the list of records written by an AI feature, including the option to mark a text as editorially reviewed.</source>
                 <target>Zugriff auf die Liste der Datensätze, die eine KI-Funktion geschrieben hat, einschließlich der Möglichkeit, einen Text als redaktionell geprüft zu markieren.</target>
             </trans-unit>
+            <trans-unit id="aiSuite.byom.title">
+                <source>Own AI model (Bring your own model)</source>
+                <target>Eigenes KI-Modell (Bring your own model)</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.title">
+                <source>Name in the model selection</source>
+                <target>Name in der Modellauswahl</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.title.description">
+                <source>Shown to editors wherever they pick a model, e.g. "Azure GPT-4o".</source>
+                <target>Wird überall angezeigt, wo Redakteure ein Modell wählen, z. B. „Azure GPT-4o“.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.booking">
+                <source>Booked endpoint</source>
+                <target>Gebuchter Endpunkt</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.booking.description">
+                <source>The endpoints AutoDudes has set up for your AI Suite API key. The list comes from the AI Suite Server.</source>
+                <target>Die Endpunkte, die AutoDudes für deinen AI Suite-API-Key eingerichtet hat. Die Liste kommt vom AI Suite Server.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.purpose">
+                <source>Used for</source>
+                <target>Verwendet für</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.purpose.text">
+                <source>Text, translation, image metadata and chat</source>
+                <target>Text, Übersetzung, Bild-Metadaten und Chat</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.purpose.image">
+                <source>Image generation</source>
+                <target>Bildgenerierung</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.apiModel">
+                <source>Model name or deployment</source>
+                <target>Modellname oder Deployment</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.apiModel.description">
+                <source>Exactly as your provider names it, e.g. "openai/gpt-4o" at OpenRouter or the deployment name at Azure.</source>
+                <target>Genau so, wie dein Anbieter es nennt, z. B. „openai/gpt-4o“ bei OpenRouter oder der Deployment-Name bei Azure.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.apiKey">
+                <source>API key of your provider</source>
+                <target>API-Key deines Anbieters</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.apiVersion">
+                <source>Azure api-version</source>
+                <target>Azure api-version</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.apiVersion.description">
+                <source>Only for Azure OpenAI with deployment URLs. Leave empty for every other provider.</source>
+                <target>Nur für Azure OpenAI mit Deployment-URLs. Bei allen anderen Anbietern leer lassen.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.iconFile">
+                <source>Own icon</source>
+                <target>Eigenes Symbol</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.field.iconFile.description">
+                <source>Optional. SVG, PNG or WebP, shown wherever the model can be chosen. Without one the model shows the plug icon.</source>
+                <target>Optional. SVG, PNG oder WebP, erscheint überall, wo du das Modell auswählen kannst. Ohne eigenes Symbol zeigt das Modell den Stecker.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.booking.ended">
+                <source>#%s (no longer booked)</source>
+                <target>#%s (nicht mehr gebucht)</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.apiKey.notStored.title">
+                <source>API key not stored</source>
+                <target>API-Key nicht gespeichert</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.byom.apiKey.notStored.message">
+                <source>The API key of the own model was not stored, because it could not be encrypted: this server offers neither sodium nor OpenSSL with AES-256-GCM, or the TYPO3 encryptionKey is missing. The key is never stored in plain text.</source>
+                <target>Der API-Key des eigenen Modells wurde nicht gespeichert, weil er sich nicht verschlüsseln ließ: Dieser Server bietet weder sodium noch OpenSSL mit AES-256-GCM, oder der TYPO3-encryptionKey fehlt. Im Klartext wird der Key nie gespeichert.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.permissions.modelByom">
+                <source>Own AI models (Bring your own model)</source>
+                <target>Eigene KI-Modelle (Bring your own model)</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

@@ -52,6 +52,7 @@ class WorkflowViewService implements SingletonInterface
         protected readonly CliCommandAvailabilityService $cliCommandAvailabilityService,
         protected readonly Typo3Version $typo3Version,
         protected readonly LoggerInterface $logger,
+        protected readonly ImageMimeTypeService $imageMimeTypeService,
     ) {}
 
     /**
@@ -162,7 +163,7 @@ class WorkflowViewService implements SingletonInterface
                 if ($file->checkActionPermission('write') && str_contains($file->getMimeType(), 'image')) {
                     if (array_key_exists($file->getUid(), $metadataList)) {
                         $fileMeta = $metadataList[$file->getUid()];
-                        if (in_array($file->getMimeType(), MetadataService::SUPPORTED_IMAGE_MIME_TYPES, true)) {
+                        if ($this->imageMimeTypeService->isSupported($file->getMimeType())) {
                             $fileMetadata[$file->getUid()] = FileMetadata::createFromFileObject($file, $fileMeta);
                             $groupFileMetadata[$file->getUid()] = $fileMetadata[$file->getUid()];
                         } else {

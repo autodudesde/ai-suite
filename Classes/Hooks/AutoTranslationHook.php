@@ -66,6 +66,9 @@ class AutoTranslationHook implements SingletonInterface
         if ($this->isSuspended() || 'tt_content' !== $table || !$this->isBackendContext()) {
             return;
         }
+        if ('new' !== $status && $this->translatesNewElementsOnly()) {
+            return;
+        }
 
         $changedFields = array_values(array_map('strval', array_keys($fields)));
         if (
@@ -192,6 +195,17 @@ class AutoTranslationHook implements SingletonInterface
                 || (bool) $extConf['translateFlexFormFields'];
         } catch (\Throwable $e) {
             return true;
+        }
+    }
+
+    private function translatesNewElementsOnly(): bool
+    {
+        try {
+            $extConf = $this->extensionConfiguration->get('ai_suite');
+
+            return is_array($extConf) && (bool) ($extConf['autoTranslateNewElementsOnly'] ?? false);
+        } catch (\Throwable $e) {
+            return false;
         }
     }
 

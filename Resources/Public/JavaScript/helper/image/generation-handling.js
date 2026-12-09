@@ -8,12 +8,16 @@ import PromptTemplate from "@autodudes/ai-suite/helper/prompt-template.js";
 
 class GenerationHandling {
     showGeneralImageSettingsModal(data, scope = '') {
+        const slideOneUrl = new URL(TYPO3.settings.ajaxUrls['aisuite_image_generation_slide_one'], window.location.origin);
+        if (scope !== 'FileList' && General.isUsable(data.pageId)) {
+            slideOneUrl.searchParams.set('pageId', String(parseInt(data.pageId, 10) || 0));
+        }
         Modal.advanced(
             {
                 type: Modal.types.ajax,
                 size: Modal.sizes.large,
                 title: TYPO3.lang['aiSuite.module.modal.generalImageGenerationSettings'],
-                content: TYPO3.settings.ajaxUrls['aisuite_image_generation_slide_one'],
+                content: slideOneUrl.toString(),
                 severity: Severity.notice,
                 ajaxCallback: (currentModal) => {
                     this.addAdditionalImageGenerationSettingsHandling(currentModal);
@@ -74,7 +78,7 @@ class GenerationHandling {
                         Modal.dismiss();
                     }
                     if (scope === 'ContentElement') {
-                        if (data.imageAiModel === 'GPTImage') {
+                        if (data.imageAiModel === 'GPTImage' || data.imageAiModel.startsWith('ByomImage')) {
                             const GptImageContentElement = (await import('./wizards/gpt-image-content-element.js')).default
                             GptImageContentElement.addImageGenerationWizard(data);
                         } else if (data.imageAiModel === 'Flux') {
@@ -85,7 +89,7 @@ class GenerationHandling {
                             MidjourneyContentElement.addImageGenerationWizard(data);
                         }
                     } else if(scope === 'FileList') {
-                        if (data.imageAiModel === 'GPTImage') {
+                        if (data.imageAiModel === 'GPTImage' || data.imageAiModel.startsWith('ByomImage')) {
                             const GptImageFileList = (await import('./wizards/gpt-image.js')).default
                             GptImageFileList.addImageGenerationWizard(data, true);
                         } else if (data.imageAiModel === 'Flux') {
@@ -96,7 +100,7 @@ class GenerationHandling {
                             MidjourneyFileList.addImageGenerationWizard(data, true);
                         }
                     } else {
-                        if (data.imageAiModel === 'GPTImage') {
+                        if (data.imageAiModel === 'GPTImage' || data.imageAiModel.startsWith('ByomImage')) {
                             const GptImage = (await import('./wizards/gpt-image.js')).default
                             GptImage.addImageGenerationWizard(data);
                         } else if (data.imageAiModel === 'Flux') {

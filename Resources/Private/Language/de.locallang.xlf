@@ -161,6 +161,38 @@
                 <source>GDPR mode is active, so this AI model may not be used. Pick a data-protection-compliant model.</source>
                 <target>Der DSGVO-Modus ist aktiv, dieses KI-Modell darf daher nicht verwendet werden. Wähle bitte ein datenschutzkonformes Modell.</target>
             </trans-unit>
+            <trans-unit id="aiSuite.error.server.aiModelInstanceNotFound">
+                <source>The AI Suite Server does not know the selected AI model. Pick another model or update the AI Suite.</source>
+                <target>Der AI Suite Server kennt das gewählte KI-Modell nicht. Wähle ein anderes Modell oder aktualisiere die AI Suite.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.error.server.apiRouteNotFound">
+                <source>The AI Suite Server does not offer this action. Update the AI Suite, and contact support if it is already up to date.</source>
+                <target>Der AI Suite Server bietet diese Aktion nicht an. Aktualisiere die AI Suite und wende dich an den Support, wenn sie schon aktuell ist.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.error.server.chatRequestMalformed">
+                <source>The AI model rejected the request as invalid. This is an error on our side, not a problem with the model, and you are not charged for it. Please report it to service@autodudes.de.</source>
+                <target>Das KI-Modell hat die Anfrage als ungültig abgelehnt. Das ist ein Fehler auf unserer Seite, kein Problem des Modells, und er wird dir nicht berechnet. Bitte melde ihn an service@autodudes.de.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.error.server.chatUnavailableForPlan">
+                <source>ChEddi is not available for your plan yet. Please contact your provider.</source>
+                <target>ChEddi ist für deinen Tarif noch nicht verfügbar. Bitte wende dich an deinen Anbieter.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.error.server.modelApi">
+                <source>The AI model did not return a usable answer. Try again, if needed with a different wording. Failed requests are not charged.</source>
+                <target>Das KI-Modell hat keine verwertbare Antwort geliefert. Versuche es noch einmal, bei Bedarf mit einer anderen Formulierung. Fehlgeschlagene Anfragen werden nicht berechnet.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.error.server.providerKeysUnreadable">
+                <source>The API keys stored with this task can no longer be read. Start the task again.</source>
+                <target>Die mit dieser Aufgabe gespeicherten API-Keys können nicht mehr gelesen werden. Starte die Aufgabe erneut.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.error.server.requestStatusMessageNotFound">
+                <source>The AI Suite Server has no status message for this task.</source>
+                <target>Der AI Suite Server hat für diese Aufgabe keine Statusmeldung.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.error.server.byomUnavailable">
+                <source>Your own AI model cannot be used for this action. Pick another model or ask an administrator to check the model and its booking.</source>
+                <target>Dein eigenes KI-Modell kann für diese Aktion nicht verwendet werden. Wähle ein anderes Modell oder bitte einen Administrator, das Modell und seine Buchung zu prüfen.</target>
+            </trans-unit>
             <trans-unit id="aiSuite.error.server.modelNotAvailable">
                 <source>The selected AI model is currently not available for this action. Please pick another model.</source>
                 <target>Das gewählte KI-Modell steht für diese Aktion derzeit nicht zur Verfügung. Wähle bitte ein anderes Modell.</target>
@@ -1412,6 +1444,10 @@
             <trans-unit id="aiSuite.error.workflow.selectionNotAllowed" approved="yes">
                 <source>The selection contains records, fields or languages you may not edit.</source>
                 <target>Die Auswahl enthält Datensätze, Felder oder Sprachen, die du nicht bearbeiten darfst.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.error.byomModelOutsideSite" approved="yes">
+                <source>The own AI model %s is not available on this site.</source>
+                <target>Das eigene KI-Modell %s steht auf dieser Site nicht zur Verfügung.</target>
             </trans-unit>
             <trans-unit id="aiSuite.error.modelNotAllowed" approved="yes">
                 <source>Your user group may not use the AI model %s.</source>

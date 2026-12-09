@@ -869,6 +869,7 @@ class TranslationService
             ]);
         }
 
+        $fields = $this->completeBareCarriageReturns($fields);
         $fields = $this->linkTitleService->restoreLinks($table, $fields, $targetRow);
 
         if (null !== $targetUid && $targetUid > 0) {
@@ -2137,6 +2138,24 @@ class TranslationService
         $type = (string) ($columnConfigs[$field]['type'] ?? '');
 
         return 'link' === $type || in_array($type, $this->consideredTextRenderTypes, true);
+    }
+
+    /**
+     * @param array<array-key, mixed> $values
+     *
+     * @return array<array-key, mixed>
+     */
+    private function completeBareCarriageReturns(array $values): array
+    {
+        foreach ($values as $key => $value) {
+            if (is_array($value)) {
+                $values[$key] = $this->completeBareCarriageReturns($value);
+            } elseif (is_string($value) && str_contains($value, "\r")) {
+                $values[$key] = preg_replace('/\r(?!\n)/', "\r\n", $value) ?? $value;
+            }
+        }
+
+        return $values;
     }
 
     /**

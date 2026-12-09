@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace AutoDudes\AiSuite\Service;
 
 use AutoDudes\AiSuite\Domain\Model\Dto\ProvenanceContext;
+use AutoDudes\AiSuite\Events\BeforeImageSubmissionEvent;
 use AutoDudes\AiSuite\Exception\FetchedContentFailedException;
 use AutoDudes\AiSuite\Exception\ResponseTooLargeException;
 use AutoDudes\AiSuite\Exception\UnableToFetchNewsRecordException;
 use AutoDudes\AiSuite\Exception\UnsafeUrlException;
 use AutoDudes\AiSuite\Service\Http\PublicUrlGuard;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\UriInterface;
 use Psr\Log\LoggerInterface;
@@ -88,6 +90,8 @@ class MetadataService
         protected readonly Context $context,
         protected readonly LoggerInterface $logger,
         protected readonly PublicUrlGuard $publicUrlGuard,
+        protected readonly ImageMimeTypeService $imageMimeTypeService,
+        protected readonly EventDispatcherInterface $eventDispatcher,
     ) {}
 
     /**
@@ -130,7 +134,7 @@ class MetadataService
     {
         $file = $this->resourceFactory->getFileObject($sysFileId);
 
-        if (!in_array($file->getMimeType(), self::SUPPORTED_IMAGE_MIME_TYPES, true)) {
+        if (!$this->imageMimeTypeService->isSupported($file->getMimeType())) {
             throw new FetchedContentFailedException(
                 $this->localizationService->translate('aiSuite.file.unsupportedImageMimeType', [$file->getMimeType()])
             );
@@ -157,6 +161,10 @@ class MetadataService
                 $this->localizationService->translate('aiSuite.file.emptyFileContent')
             );
         }
+
+        $event = new BeforeImageSubmissionEvent($file, $data, $file->getMimeType());
+        $this->eventDispatcher->dispatch($event);
+        $data = $event->getContent();
 
         $detectedMimeType = $this->detectSupportedImageMimeType($data);
         if (null === $detectedMimeType) {

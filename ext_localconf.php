@@ -20,6 +20,8 @@ use AutoDudes\AiSuite\FormEngine\FieldControl\SysFileReference\AiSysFileReferenc
 use AutoDudes\AiSuite\FormEngine\FieldInformation\AiProvenanceInformation;
 use AutoDudes\AiSuite\FormEngine\FieldInformation\WorkflowCommandOptionsInformation;
 use AutoDudes\AiSuite\Hooks\AutoTranslationHook;
+use AutoDudes\AiSuite\Hooks\ByomModelIconHook;
+use AutoDudes\AiSuite\Hooks\ByomModelKeyHook;
 use AutoDudes\AiSuite\Hooks\CommandMapPostProcessingHook;
 use AutoDudes\AiSuite\Hooks\GlobalInstructionHook;
 use AutoDudes\AiSuite\Hooks\ProvenanceHook;
@@ -153,8 +155,14 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
 
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ai_suite_provenance']
     = ProvenanceHook::class;
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ai_suite_byom_key']
+    = ByomModelKeyHook::class;
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ai_suite_byom_icon']
+    = ByomModelIconHook::class;
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ai_suite_provenance']
     = ProvenanceHook::class;
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ai_suite_byom_icon']
+    = ByomModelIconHook::class;
 
 try {
     $extensionConfiguration = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('ai_suite');
